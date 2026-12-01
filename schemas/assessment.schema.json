@@ -51,7 +51,9 @@
     "merge_mode": {
       "enum": [
         "append",
-        "replace"
+        "replace",
+        "inherit",
+        "suppress"
       ]
     },
     "review_status": {

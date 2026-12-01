@@ -89,7 +89,7 @@ def apply_import(catalog, store, manifest, rows):
         else:
             old=None
             if action or r['revision']: raise ValueError(f'Row {n}: invalid new record')
-        if not (r['comment'].strip() or r['recommended_action'].strip() or r['related_references'].strip() or r['additional_targets'].strip()):
+        if not (r['comment'].strip() or r['recommended_action'].strip() or r['related_references'].strip() or r['additional_targets'].strip() or r['merge_mode'] in ('inherit','suppress')):
             if old: raise ValueError(f'Row {n}: blanking an existing assessment is not allowed; use retire')
             counts['empty']+=1; continue
         versions=[version_id(v) for v in VERSIONS if r[v].strip().lower() in ('ja','yes','true','1','x')]
@@ -102,7 +102,7 @@ def apply_import(catalog, store, manifest, rows):
         targets=targets or (old or {}).get('additional_targets',[])
         if key in targets or any(x not in refs or refs[x]['dataset']!=refs[key]['dataset'] for x in targets): raise ValueError(f'Row {n}: invalid additional target')
         if scope=='selected' and any(not set(versions)<=set(refs[x]['available_versions']) for x in targets): raise ValueError(f'Row {n}: target does not support selected versions')
-        if r['merge_mode'] not in ('append','replace') or not re.fullmatch(r'[a-z]{2,3}(?:-[A-Za-z0-9]+)*',r['language']): raise ValueError(f'Row {n}: invalid merge mode/language')
+        if r['merge_mode'] not in ('append','replace','inherit','suppress') or not re.fullmatch(r'[a-z]{2,3}(?:-[A-Za-z0-9]+)*',r['language']): raise ValueError(f'Row {n}: invalid merge mode/language')
         payload={'reference':key,'scope':scope,'applicable_versions':versions,'language':r['language'],'comment':r['comment'] or (old or {}).get('comment',''),'recommended_action':r['recommended_action'] or (old or {}).get('recommended_action',''),'related_references':related or (old or {}).get('related_references',[]),'merge_mode':r['merge_mode'],'additional_targets':targets}
         if old and all(old.get(k)==v for k,v in payload.items()): counts['unchanged']+=1; continue
         if not old and any(all(a.get(k)==v for k,v in payload.items()) and a['review_status']!='retired' for a in list(current.values())+pending): counts['unchanged']+=1; continue

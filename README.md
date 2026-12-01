@@ -1,6 +1,6 @@
 # Digital Archive Knowledge Manager (DAKM)
 
-v0.1.0-a2 — catalogue bootstrap and spreadsheet registration CLI.
+v0.1.0-a3 — catalogue bootstrap and spreadsheet registration CLI.
 
 Independent, reusable knowledge base for digital preservation. Official reference data and professional assessments are separate. No contributed assessments are included in this initial version.
 
@@ -46,3 +46,18 @@ py -m app export exports\metadata_both.xlsx --dataset metadata --language NO-BM 
 ```
 
 One assessment ID shares applicability and targets; each translation has its own revision and review status. New rows with identical shared fields and different languages are grouped automatically. To register multiple distinct assessments with identical shared fields in the same language, import them in separate workbooks. Existing rows with the same ID must agree on shared fields; changing shared fields resets existing translations to draft. Retirement applies to the whole assessment. Blank language rows do not create translations or remove text. Import updates only included translations. Schema 1 stores are migrated in memory; the next successful applied change writes schema 2. Re-export a1 spreadsheets before importing. No automatic translation. Approved text lookup supports explicit, labelled fallback via `app.languages.lookup`; no GUI/report integration yet.
+
+## Depot profiles (a3)
+
+The common store remains `datasets/assessments.json`. Depot profiles are created under the ignored `local/depots/` directory by default. An external directory can be selected with `--depot-root` before the command. No depot data is published automatically.
+
+```cmd
+py -m app create-profile ikamr --name IKAMR
+py -m app profiles
+py -m app --profile ikamr export exports\ikamr.ods --dataset pronom --mode effective
+py -m app --profile ikamr import exports\ikamr.ods
+py -m app --profile ikamr import exports\ikamr.ods --apply
+py -m app --profile ikamr lookup pronom.format.fmt/354 --language NO-NN --include-drafts
+```
+
+See [Depot profiles](docs/DEPOT-PROFILES.md) for inheritance, safety and limitations. Re-export a2 sheets before using a3 import. Existing assessment JSON and catalogue do not require migration.

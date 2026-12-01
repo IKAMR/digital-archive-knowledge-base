@@ -219,7 +219,7 @@ def apply_import(catalog,store,manifest,rows):
         if r['action'] not in ('','retire'): raise ValueError('Invalid action')
         if r['action']=='retire' and not old: raise ValueError('Cannot retire new assessment')
         t=(old or {}).get('translations',{}).get(lang,{})
-        if not any((r['comment'].strip(),r['recommended_action'].strip(),r['action'])) and not t: counts['empty']+=1;continue
+        if not any((r['comment'].strip(),r['recommended_action'].strip(),r['action'])) and not t and r['merge_mode'] not in ('inherit','suppress'): counts['empty']+=1;continue
         if old and (ident,lang) in seen: raise ValueError('Duplicate assessment/language')
         if old: seen.add((ident,lang))
         # Reuse a1 validation for each row, independent of translation state.
@@ -227,7 +227,7 @@ def apply_import(catalog,store,manifest,rows):
         if flat: flat.pop('translations',None)
         tmp={'schema_version':1,'revision':store['revision'],'assessments':[flat] if flat else []}
         m=dict(manifest,schema_version='1'); rr=list(row);rr[13]=lang
-        if old and not r['action'] and not (rr[14] or rr[15]): rr[14]=t.get('comment','');rr[15]=t.get('recommended_action','')
+        if old and not r['action'] and r['merge_mode'] not in ('inherit','suppress') and not (rr[14] or rr[15]): rr[14]=t.get('comment','');rr[15]=t.get('recommended_action','')
         _,c,p=legacy.apply_import(catalog,tmp,m,[rr]); validated=p[0] if p else flat
         if not validated: counts['empty']+=1;continue
         payload={k:validated[k] for k in shared}; group=ident or digest(payload)
@@ -253,4 +253,4 @@ def apply_import(catalog,store,manifest,rows):
             a['revision']+=1;pending.append(a);counts['retired' if retire else 'updated' if old else 'new']+=1
         else: counts['unchanged']+=1
     for a in pending: current[a['id']]=a
-    return {'schema_version':2,'revision':store['revision']+bool(pending),'assessments':sorted(current.values(),key=lambda a:a['id'])},dict(counts),pending
+    return dict(store,schema_version=2,revision=store['revision']+bool(pending),assessments=sorted(current.values(),key=lambda a:a['id'])),dict(counts),pending

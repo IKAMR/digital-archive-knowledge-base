@@ -1,3 +1,10 @@
+## v0.1.0-a3
+
+- Independent local depot stores and profile-bound XLSX/ODS exports and imports.
+- Advisory lookup with append, replace, inherit and suppress; language and version applicability preserved.
+- Common reference sheet and conflict checks for effective exports.
+- Existing catalogue and common assessments retained.
+
 # Changelog
 
 ## v0.1.0-a2

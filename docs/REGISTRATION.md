@@ -12,3 +12,8 @@ The reference and technical test definitions are not edited by spreadsheet impor
 ## a2 languages
 
 Select language(s) at export using `--language NO-BM` or `--language NO-NN` (repeatable). Default: both. The spreadsheet uses one row per language, not separate worksheets. For a new multilingual assessment keep shared fields identical across language rows. For an existing assessment keep its ID and revision. Import preview precedes apply. Re-export after any applied update; older exports are rejected.
+
+
+## Depot profiles (a3)
+
+See [Depot profiles](DEPOT-PROFILES.md) for profile identity, storage, inheritance, workbook binding and lookup.

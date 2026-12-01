@@ -5,7 +5,7 @@ from .core import FIELDS
 SHEET='Assessments'
 META='_manifest'
 INFO='README'
-GUIDE=[['Digital Archive Knowledge Manager','Registration template'],['Reference columns','Do not edit columns A:I. Copy a whole row to add a second assessment; clear assessment_id and revision on the copy.'],['Editable columns','scope, version flags, language, comment, recommended_action, related_references, merge_mode, action, additional_targets.'],['Scope','all = all applicable versions; selected = tick applicable version columns using Ja or X.'],['Blank fields','Empty new rows are ignored. Existing text is not deleted by clearing a cell. Use retire to retire an entry.'],['Related references','Semicolon-separated catalogue keys; not automatic format identification.'],['Additional targets','Semicolon-separated keys of the same dataset. One assessment applies to all listed targets. For selected versions, each target must support them.'],['Languages','NO-BM = nb-NO; NO-NN = nn-NO. Edit only the exported language rows. Matching new rows with the same shared applicability are combined; existing rows share the assessment ID. Retire applies to the entire assessment.'],['Publication','Imported changes are drafts; never include identifiable extraction data.'],['Import','Save as XLSX or ODS, preview import, then explicitly apply. Do not modify _manifest.']]
+GUIDE=[['Depot profiles','Import only into the profile selected during export. Inherited sheet is reference-only. append adds, replace replaces matching common advice, inherit uses common advice, suppress hides matching common advice. Suppression and replacement require approved translations for normal lookup.'],['Digital Archive Knowledge Manager','Registration template'],['Reference columns','Do not edit columns A:I. Copy a whole row to add a second assessment; clear assessment_id and revision on the copy.'],['Editable columns','scope, version flags, language, comment, recommended_action, related_references, merge_mode, action, additional_targets.'],['Scope','all = all applicable versions; selected = tick applicable version columns using Ja or X.'],['Blank fields','Empty new rows are ignored. Existing text is not deleted by clearing a cell. Use retire to retire an entry.'],['Related references','Semicolon-separated catalogue keys; not automatic format identification.'],['Additional targets','Semicolon-separated keys of the same dataset. One assessment applies to all listed targets. For selected versions, each target must support them.'],['Languages','NO-BM = nb-NO; NO-NN = nn-NO. Edit only the exported language rows. Matching new rows with the same shared applicability are combined; existing rows share the assessment ID. Retire applies to the entire assessment.'],['Publication','Imported changes are drafts; never include identifiable extraction data.'],['Import','Save as XLSX or ODS, preview import, then explicitly apply. Do not modify _manifest.']]
 
 def manifest_rows(m):
     return [[k,str(i),v[i:i+16000]] for k,v in m.items() for i in range(0,max(len(v),1),16000)]
@@ -19,9 +19,10 @@ def parse_manifest(rows):
         chunks[k][i]=v
     return {k:''.join(v for _,v in sorted(items.items())) for k,items in chunks.items()}
 
-def write(path, rows, manifest, references=None):
+def write(path, rows, manifest, references=None, inherited=None):
     path=Path(path); path.parent.mkdir(parents=True,exist_ok=True)
     sheets={INFO:GUIDE,SHEET:[list(FIELDS)]+rows,'References':references or [['Reference','Description']],META:manifest_rows(manifest)}
+    if inherited is not None: sheets['Inherited']=inherited
     if path.suffix.lower()=='.xlsx':
         from openpyxl import Workbook
         from openpyxl.styles import Font, PatternFill, Alignment
@@ -46,8 +47,15 @@ def write(path, rows, manifest, references=None):
                 for row in ws.iter_rows(min_row=2):
                     for cell in row:
                         cell.font=Font(color='1766A0' if cell.column>=10 else '37574A');cell.alignment=Alignment(vertical='top',wrap_text=cell.column in (15,16,17))
-                for col,options in [('J','all,selected'),('K','Ja,Nei'),('L','Ja,Nei'),('M','Ja,Nei'),('R','append,replace'),('S','retire')]:
+                for col,options in [('J','all,selected'),('K','Ja,Nei'),('L','Ja,Nei'),('M','Ja,Nei'),('R','append,replace,inherit,suppress'),('S','retire')]:
                     dv=DataValidation(type='list',formula1='"'+options+'"',allow_blank=True);dv.showErrorMessage=True;ws.add_data_validation(dv);dv.add(f'{col}2:{col}{max(ws.max_row+100,102)}')
+            elif name=='Inherited':
+                ws.freeze_panes='B2';ws.auto_filter.ref=ws.dimensions
+                for col,w in zip('ABCDEFGH',(38,38,15,14,28,65,50,16)): ws.column_dimensions[col].width=w
+                for cell in ws[1]: cell.fill=PatternFill('solid',fgColor='244A65');cell.font=Font(bold=True,color='FFFFFF')
+                for row in ws.iter_rows(min_row=2):
+                    for cell in row: cell.alignment=Alignment(wrap_text=True,vertical='top');cell.font=Font(color='37574A')
+                ws.protection.sheet=True
             elif name=='References':
                 ws.freeze_panes='C2';ws.auto_filter.ref=ws.dimensions
                 for col,w in zip('ABCDEF',(38,16,30,75,75,45)): ws.column_dimensions[col].width=w
@@ -71,7 +79,7 @@ def write(path, rows, manifest, references=None):
         header=style('Header','#244A65','#FFFFFF',True); ref=style('Reference','#F2F5F3','#37574A'); editable=style('Editable','#F0F6FC','#1766A0')
         for name,data in sheets.items():
             table=Table(name=name)
-            widths=[7,7,2.5,4,5,8,4,6,2,3,1.5,1.5,1.5,2,13,10,8,3,3,8] if name==SHEET else [8,3,6,15,15,10] if name=='References' else [6,18,20]
+            widths=[7,7,2.5,4,5,8,4,6,2,3,1.5,1.5,1.5,2,13,10,8,3,3,8] if name==SHEET else [8,3,6,15,15,10] if name=='References' else [7,7,3,3,5,13,10,3] if name=='Inherited' else [6,18,20]
             for i,w in enumerate(widths):
                 st=Style(name=f'{name.strip("_")}Col{i}',family='table-column');st.addElement(TableColumnProperties(columnwidth=f'{w}cm'));doc.automaticstyles.addElement(st);table.addElement(TableColumn(stylename=st))
             for i,row in enumerate(data):

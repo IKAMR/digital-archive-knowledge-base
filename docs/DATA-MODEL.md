@@ -7,3 +7,8 @@ Assessment records have a UUID-based stable identity, revision, reference, scope
 ## Assessment schema 2 (a2)
 
 The existing catalogue schema is unchanged. Each assessment retains its ID, shared applicability, targets and overall revision. `translations` maps normalized language tags to `comment`, `recommended_action`, `revision`, and `review_status`. The overall status tracks the shared record; translation approval is independent. Changing shared applicability invalidates all translation approvals. Retiring the record disables lookup for all languages. Legacy assessment records retain their IDs and migrate without combining separate records automatically.
+
+
+## Depot profiles (a3)
+
+See [Depot profiles](DEPOT-PROFILES.md) for profile identity, storage, inheritance, workbook binding and lookup.
