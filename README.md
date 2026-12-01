@@ -1,6 +1,6 @@
 # Digital Archive Knowledge Manager (DAKM)
 
-v0.1.0-a4 — reference catalogue, spreadsheet registration and standalone consumer API.
+v0.1.0-a5 — reference catalogue, spreadsheet registration and standalone consumer API.
 
 Independent, reusable knowledge base for digital preservation. Official reference data and professional assessments are separate. No contributed assessments are included in this initial version.
 
@@ -15,6 +15,8 @@ py -m app list
 ```
 
 Use the official PRONOM checkout, or specify the exact same revision from `IKAMR/pronom` with `--pronom-origin https://github.com/IKAMR/pronom`. The application records actual file hashes and checkout revisions, including uncommitted source content; ensure clean checkouts before generating a publishable catalogue. DWM should be on dev-0.2.7-alpha. The tool does not fetch or modify the source repositories. Source registry coverage is preserved and may be partial. Metadata identifiers also come from the official XSD files for Noark 5 v3.1, v4.0 and v5.0. Initialize locally before exporting if the catalogue is empty. The a2 delta preserves existing catalogue and assessment files.
+
+If initialization fails, repeat the command with `py -m app --debug init-catalog ...` (use the same source arguments) to show a full traceback. Optional null PRONOM MIME identifiers are left empty, not invented.
 
 ## Export and import
 

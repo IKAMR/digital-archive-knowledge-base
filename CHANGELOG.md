@@ -1,3 +1,10 @@
+## v0.1.0-a5
+
+- Accept null, missing and blank optional PRONOM identifier text without inventing MIME values.
+- Reject malformed identifier data with source path and index; preserve PUID mismatch checks.
+- Add CLI --debug for full tracebacks.
+- Regression tests for real-world nullable identifier shapes.
+
 ## v0.1.0-a4
 
 - Catalogue integrity and baseline coverage verification; optional source rebuild comparison.

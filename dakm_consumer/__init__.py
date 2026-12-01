@@ -87,7 +87,7 @@ def build_bundle(catalog,common,depot=None,profile='common',strict=False):
     common=validate_store(catalog,common,profiles.COMMON)
     if profile==profiles.COMMON: require(depot is None,'Common package cannot include depot data')
     else: require(depot is not None,'Selected depot store is required'); depot=validate_store(catalog,depot,profile)
-    bundle={'bundle_schema_version':BUNDLE_SCHEMA,'producer_version':'0.1.0-a4','profile':profile,'catalog':deepcopy(catalog),'common':approved_store(common),'depot':approved_store(depot) if depot is not None else None,'coverage':report,'visibility':'local-private' if depot is not None else 'common','assessment_policy':'approved-translations-only'}
+    bundle={'bundle_schema_version':BUNDLE_SCHEMA,'producer_version':'0.1.0-a5','profile':profile,'catalog':deepcopy(catalog),'common':approved_store(common),'depot':approved_store(depot) if depot is not None else None,'coverage':report,'visibility':'local-private' if depot is not None else 'common','assessment_policy':'approved-translations-only'}
     bundle['bundle_revision']=core.digest(bundle)
     return bundle
 

@@ -5,7 +5,8 @@ from collections import Counter
 from . import core, profiles, consumer
 
 def main():
-    p=argparse.ArgumentParser(description='DAKM v0.1.0-a4')
+    p=argparse.ArgumentParser(description='DAKM v0.1.0-a5')
+    p.add_argument('--debug',action='store_true',help='Show full traceback on errors')
     p.add_argument('--data',type=Path,default=core.ROOT/'datasets')
     p.add_argument('--depot-root',type=Path,default=core.ROOT/'local'/'depots')
     p.add_argument('--profile',default='common')
@@ -101,6 +102,7 @@ def main():
             print(json.dumps(profiles.effective(common,store if profile!=profiles.COMMON else core.empty_assessments(),a.reference,a.language,a.version,a.fallback,a.include_drafts),ensure_ascii=False,indent=2))
         return 0
     except (ValueError,KeyError,OSError,TypeError) as exc:
+        if a.debug: raise
         p.exit(1,f'Error: {exc}\n')
 
 if __name__=='__main__': raise SystemExit(main())

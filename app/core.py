@@ -59,10 +59,25 @@ def build_catalog(pronom, dwm, reference_root, pronom_origin='https://github.com
         r,s=load(pronom,path,pronom_origin,p_rev)
         puid=f'{path.parent.name}/{path.stem}'
         if not re.fullmatch(r'(?:x-)?fmt/\d+',puid): raise ValueError(puid)
-        ids=r.get('identifiers') or []
-        declared=[i['identifierText'] for i in ids if i.get('identifierType')=='PUID']
+        ids=r.get('identifiers')
+        if ids is None: ids=[]
+        if not isinstance(ids,list): raise ValueError(f'{path}: identifiers must be a list or null')
+        declared=[]; mime=[]
+        for index, identifier in enumerate(ids):
+            if not isinstance(identifier,dict):
+                raise ValueError(f'{path}: identifiers[{index}] must be an object')
+            kind=identifier.get('identifierType')
+            if kind not in ('PUID','MIME'): continue
+            value=identifier.get('identifierText')
+            if value is None: continue  # Optional source identifier is not a literal value.
+            if not isinstance(value,str):
+                raise ValueError(f'{path}: identifiers[{index}].identifierText must be a string or null')
+            value=value.strip()
+            if not value: continue
+            target=declared if kind=='PUID' else mime
+            if value not in target: target.append(value)
         if declared and puid not in declared: raise ValueError(f'PUID mismatch: {path}')
-        add('pronom.format.'+puid,'pronom',r['formatName'],s,r.get('version'),r.get('formatTypes'),', '.join(i['identifierText'] for i in ids if i.get('identifierType')=='MIME'),definition=r.get('formatDescription'))
+        add('pronom.format.'+puid,'pronom',r['formatName'],s,r.get('version'),r.get('formatTypes'),', '.join(mime),definition=r.get('formatDescription'))
     base=Path('config/noark5'); origin='https://github.com/IKAMR/data-workflow-manager'
     def d(path): return load(dwm,base/path,origin,d_rev)
     for v in VERSIONS:
