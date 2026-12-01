@@ -1,6 +1,6 @@
 # Digital Archive Knowledge Manager (DAKM)
 
-v0.1.0-a3 — catalogue bootstrap and spreadsheet registration CLI.
+v0.1.0-a4 — reference catalogue, spreadsheet registration and standalone consumer API.
 
 Independent, reusable knowledge base for digital preservation. Official reference data and professional assessments are separate. No contributed assessments are included in this initial version.
 
@@ -61,3 +61,7 @@ py -m app --profile ikamr lookup pronom.format.fmt/354 --language NO-NN --includ
 ```
 
 See [Depot profiles](docs/DEPOT-PROFILES.md) for inheritance, safety and limitations. Re-export a2 sheets before using a3 import. Existing assessment JSON and catalogue do not require migration.
+
+## Consumer bundles (a4)
+
+See [Consumer API](docs/CONSUMER-API.md) for catalogue verification, local translation approval, offline bundles and DWM/SWM integration. The standalone `dakm_consumer` package can be used without installing DAKM or any office libraries. The DWM integration itself is separate.

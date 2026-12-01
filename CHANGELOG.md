@@ -1,3 +1,11 @@
+## v0.1.0-a4
+
+- Catalogue integrity and baseline coverage verification; optional source rebuild comparison.
+- Versioned offline knowledge bundles for common and individual depot profiles, approved translations only.
+- Standalone standard-library consumer API with indexed lookup, source and revision information.
+- Explicit local translation approval with revision checks and history.
+- Faster XLSX row construction for full-catalogue registration.
+
 ## v0.1.0-a3
 
 - Independent local depot stores and profile-bound XLSX/ODS exports and imports.

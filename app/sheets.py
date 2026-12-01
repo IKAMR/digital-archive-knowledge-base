@@ -31,13 +31,12 @@ def write(path, rows, manifest, references=None, inherited=None):
         wb=Workbook(); wb.remove(wb.active)
         for name,data in sheets.items():
             ws=wb.create_sheet(name)
-            for row in data:
-                if any(isinstance(value,str) and len(value)>32767 for value in row): raise ValueError('XLSX cell exceeds 32767 characters')
-                ws.append(row)
-                for cell in ws[ws.max_row]:
-                    if isinstance(cell.value,str):
-                        if len(cell.value)>32767: raise ValueError('XLSX cell exceeds 32767 characters')
-                        cell.data_type='s'
+            # Direct indexing avoids repeatedly scanning all populated cells.
+            for row_number,row in enumerate(data,1):
+                for column,value in enumerate(row,1):
+                    if isinstance(value,str) and len(value)>32767: raise ValueError('XLSX cell exceeds 32767 characters')
+                    cell=ws.cell(row=row_number,column=column,value=value)
+                    if isinstance(value,str): cell.data_type='s'
             if name==SHEET:
                 ws.freeze_panes='D2'; ws.auto_filter.ref=ws.dimensions
                 widths=[36,34,14,20,26,44,21,30,10,15,8,8,8,12,65,50,44,14,14,44]

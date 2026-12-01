@@ -2,10 +2,10 @@ import argparse
 import json
 from pathlib import Path
 from collections import Counter
-from . import core, sheets, profiles
+from . import core, profiles, consumer
 
 def main():
-    p=argparse.ArgumentParser(description='DAKM v0.1.0-a3')
+    p=argparse.ArgumentParser(description='DAKM v0.1.0-a4')
     p.add_argument('--data',type=Path,default=core.ROOT/'datasets')
     p.add_argument('--depot-root',type=Path,default=core.ROOT/'local'/'depots')
     p.add_argument('--profile',default='common')
@@ -16,8 +16,14 @@ def main():
     e=sub.add_parser('export');e.add_argument('file',type=Path);e.add_argument('--dataset',default='all');e.add_argument('--mode',choices=['empty','existing','own','effective'],default='empty');e.add_argument('--reference',action='append',default=[]);e.add_argument('--language',action='append',default=None)
     i=sub.add_parser('import');i.add_argument('file',type=Path);i.add_argument('--apply',action='store_true')
     l=sub.add_parser('lookup');l.add_argument('reference');l.add_argument('--language',default='NO-BM');l.add_argument('--version');l.add_argument('--fallback',action='append',default=[]);l.add_argument('--include-drafts',action='store_true')
+    q=sub.add_parser('verify-catalog');q.add_argument('--strict',action='store_true');q.add_argument('--pronom');q.add_argument('--dwm');q.add_argument('--reference-root')
+    q=sub.add_parser('approve');q.add_argument('assessment_id');q.add_argument('--language',required=True);q.add_argument('--assessment-revision',type=int,required=True);q.add_argument('--translation-revision',type=int,required=True)
+    b=sub.add_parser('build-bundle');b.add_argument('file',type=Path);b.add_argument('--strict',action='store_true');b.add_argument('--allow-private',action='store_true')
+    q=sub.add_parser('bundle-lookup');q.add_argument('file',type=Path);q.add_argument('reference');q.add_argument('--language',default='NO-BM');q.add_argument('--version');q.add_argument('--fallback',action='append',default=[])
     a=p.parse_args(); cpath=a.data/'catalog.json';common_path=a.data/'assessments.json'
     try:
+        if a.command=='bundle-lookup':
+            print(json.dumps(consumer.KnowledgeBase.load(a.file).lookup(a.reference,a.language,a.version,a.fallback),ensure_ascii=False,indent=2));return 0
         profile=profiles.profile_id(a.profile)
         if a.command=='create-profile': print(profiles.create(a.depot_root,a.id,a.name));return 0
         if a.command=='profiles':
@@ -39,8 +45,39 @@ def main():
             print('Reference catalogue initialized.');print(Counter(r['dataset'] for r in cat['references']));return 0
         cat=core.read(cpath)
         if not cat['references']: raise ValueError('Run init-catalog first')
-        if a.command=='list': print(profile);print(Counter(r['dataset'] for r in cat['references']));print('Assessments:',len(store['assessments']))
+        if a.command=='verify-catalog':
+            report=consumer.catalogue_report(cat,a.strict)
+            paths=(a.pronom,a.dwm,a.reference_root)
+            if any(paths):
+                if not all(paths): raise ValueError('Supply all three source checkout paths')
+                origin='https://github.com/IKAMR/pronom' if any(k.startswith('https://github.com/IKAMR/pronom/') for k in cat['sources']) else 'https://github.com/nationalarchives/pronom'
+                rebuilt=core.build_catalog(*paths,pronom_origin=origin)
+                if rebuilt!=cat: raise ValueError('Source checkout contents or revisions differ from catalogue')
+                report['source_rebuild_verified']=True
+            else: report['source_rebuild_verified']=False
+            print(json.dumps(report,ensure_ascii=False,indent=2))
+        elif a.command=='approve':
+            from . import review
+            updated,changed=review.approve(cat,store,profile,a.assessment_id,a.language,a.assessment_revision,a.translation_revision)
+            if changed:
+                history=spath.parent/'history'/f'revision-{store["revision"]:08}.json'
+                if not history.exists(): core.save(history,store)
+                if profile==profiles.COMMON: core.save(spath,updated)
+                else: profiles.save(spath,updated,profile)
+            print('Approved locally; no publication.' if changed else 'Already approved; no changes.')
+        elif a.command=='build-bundle':
+            if profile!=profiles.COMMON and not a.allow_private: raise ValueError('Depot bundles are private; use --allow-private for local use')
+            if a.file.suffix.lower()!='.json': raise ValueError('Use a .json bundle filename')
+            protected={cpath.resolve(),common_path.resolve(),spath.resolve()}
+            if a.file.resolve() in protected: raise ValueError('Bundle cannot overwrite catalogue or assessment store')
+            if a.file.exists():
+                previous=consumer.KnowledgeBase.load(a.file)
+                if previous.profile!=profile: raise ValueError('Bundle cannot overwrite another profile')
+            bundle=consumer.build_bundle(cat,common,store if profile!=profiles.COMMON else None,profile,a.strict)
+            core.save(a.file,bundle);print(f'Bundle: {a.file} ({bundle["bundle_revision"]})')
+        elif a.command=='list': print(profile);print(Counter(r['dataset'] for r in cat['references']));print('Assessments:',len(store['assessments']))
         elif a.command=='export':
+            from . import sheets
             if a.dataset!='all' and a.dataset not in {r['dataset'] for r in cat['references']}: raise ValueError('Unknown dataset')
             rows=core.rows_for(cat,store,a.dataset,'empty' if a.mode=='empty' else 'existing',a.reference,a.language or core.DEFAULTS)
             if not rows: raise ValueError('Empty selection')
@@ -48,6 +85,7 @@ def main():
             manifest=profiles.bind_manifest(core.make_manifest(cat,store,rows),profile,store,common if inherited else None)
             sheets.write(a.file,rows,manifest,core.reference_rows(cat,rows),profiles.inherited_rows(common,rows) if inherited else None);print(f'Exported {len(rows)} rows to {a.file} ({profile})')
         elif a.command=='import':
+            from . import sheets
             rows,manifest=sheets.read(a.file);profiles.check_manifest(manifest,profile,store,common)
             if profile==profiles.COMMON and any(r[17] in ('inherit','suppress') for r in rows): raise ValueError('inherit/suppress are depot-only')
             result,counts,pending=core.apply_import(cat,store,manifest,rows);print(counts)
@@ -62,7 +100,7 @@ def main():
             if a.reference not in core.ref_map(cat): raise ValueError('Unknown reference')
             print(json.dumps(profiles.effective(common,store if profile!=profiles.COMMON else core.empty_assessments(),a.reference,a.language,a.version,a.fallback,a.include_drafts),ensure_ascii=False,indent=2))
         return 0
-    except (ValueError,KeyError,OSError) as exc:
+    except (ValueError,KeyError,OSError,TypeError) as exc:
         p.exit(1,f'Error: {exc}\n')
 
 if __name__=='__main__': raise SystemExit(main())

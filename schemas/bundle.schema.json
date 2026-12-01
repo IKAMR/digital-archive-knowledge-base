@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DAKM offline consumer bundle v1",
+  "type": "object",
+  "required": ["bundle_schema_version", "producer_version", "profile", "catalog", "common", "depot", "coverage", "visibility", "assessment_policy", "bundle_revision"],
+  "properties": {
+    "bundle_schema_version": {"const": 1},
+    "producer_version": {"type": "string"},
+    "profile": {"type": "string", "pattern": "^profile\\.(common|depot\\.[a-z][a-z0-9_-]{0,63})$"},
+    "catalog": {"$ref": "catalog.schema.json"},
+    "common": {"$ref": "#/$defs/store"},
+    "depot": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/store"}]},
+    "coverage": {"type": "object"},
+    "visibility": {"enum": ["common", "local-private"]},
+    "assessment_policy": {"const": "approved-translations-only"},
+    "bundle_revision": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "$defs": {
+    "store": {
+      "type": "object",
+      "required": ["schema_version", "revision", "assessments"],
+      "properties": {
+        "schema_version": {"const": 2},
+        "revision": {"type": "integer", "minimum": 0},
+        "profile": {"type": "string"},
+        "assessments": {"type": "array", "items": {"$ref": "assessment.schema.json"}}
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"profile": {"const": "profile.common"}}}, "then": {"properties": {"depot": {"type": "null"}, "visibility": {"const": "common"}}}, "else": {"properties": {"depot": {"$ref": "#/$defs/store"}, "visibility": {"const": "local-private"}}}}
+  ]
+}

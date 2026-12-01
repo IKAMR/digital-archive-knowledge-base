@@ -19,7 +19,7 @@ The common assessments remain in `datasets/assessments.json`, with existing sche
 | inherit | Keep common advice; no additional text returned for this rule |
 | suppress | Hide matching common advice without additional text |
 
-Rules match the queried reference (including shared targets), version and selected language or explicit fallback. Replacement and suppression operate at the assessment collection level for that query, not individual text fields. If multiple rules match, any approved replacement/suppression hides common entries; all matching append/replace depot entries remain visible. Inherit is a no-op relative to other active rules. Retirement removes a rule from lookup. Blank text is permitted for inherit/suppress; use retire to remove a rule. Approval workflow is not implemented in this alpha: import always creates drafts. Do not hand-edit approved statuses in production. The lookup API is a foundation for the later review/publishing tools.
+Rules match the queried reference (including shared targets), version and selected language or explicit fallback. Replacement and suppression operate at the assessment collection level for that query, not individual text fields. If multiple rules match, any approved replacement/suppression hides common entries; all matching append/replace depot entries remain visible. Inherit is a no-op relative to other active rules. Retirement removes a rule from lookup. Blank text is permitted for inherit/suppress; use retire to remove a rule. Import always creates drafts. As of a4, use explicit local `approve` (see CONSUMER-API.md); authenticated review and publishing remain future work. Do not hand-edit approved statuses in production.
 
 ## Limitations
 

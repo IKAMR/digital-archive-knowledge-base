@@ -8,11 +8,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from collections import Counter
 
-VERSIONS = ('3.1', '4.0', '5.0')
-VERSION_IDS = tuple('noark.5.'+v for v in VERSIONS)
-
-def version_id(v):
-    return v if v.startswith('noark.5.') else 'noark.5.'+v
+from dakm_consumer.contract import VERSIONS, VERSION_IDS, version_id, digest, ref_map, migrate, empty_assessments
 FIELDS = ('reference', 'name', 'version', 'category', 'mime', 'source', 'available_versions', 'assessment_id', 'revision', 'scope', '3.1', '4.0', '5.0', 'language', 'comment', 'recommended_action', 'related_references', 'merge_mode', 'action', 'additional_targets')
 EDIT = FIELDS[9:]
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,9 +21,6 @@ def save(path, value):
     temp = path.with_suffix(path.suffix + '.tmp')
     temp.write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True)+'\n', encoding='utf-8')
     temp.replace(path)
-
-def digest(value):
-    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 def git_revision(root):
     try:
@@ -144,10 +137,6 @@ def build_catalog(pronom, dwm, reference_root, pronom_origin='https://github.com
     result['revision']=digest(result)
     return result
 
-def empty_assessments(): return {'schema_version':1,'revision':0,'assessments':[]}
-
-def ref_map(catalog): return {r['reference']:r for r in catalog['references']}
-
 def reference_prefix(r):
     return [r['reference'],r['name'],r['version'],r['category'],r['mime'],'; '.join(r['sources']),'; '.join(r['available_versions'])]
 
@@ -166,16 +155,6 @@ def reference_rows(catalog, rows):
 from . import legacy
 from .languages import normalize, DEFAULTS
 from copy import deepcopy
-
-def empty_assessments(): return {'schema_version':2,'revision':0,'assessments':[]}
-
-def migrate(store):
-    if store['schema_version']==2: return deepcopy(store)
-    if store['schema_version']!=1: raise ValueError('Unsupported assessment schema')
-    result=deepcopy(store); result['schema_version']=2
-    for a in result['assessments']:
-        lang=normalize(a.pop('language')); a['translations']={lang:{'comment':a.pop('comment'),'recommended_action':a.pop('recommended_action'),'revision':a['revision'],'review_status':a['review_status']}}
-    return result
 
 def rows_for(catalog,store,dataset='all',mode='empty',selected=(),language=DEFAULTS):
     store=migrate(store); langs=tuple(dict.fromkeys(normalize(x) for x in ([language] if isinstance(language,str) else language)))
