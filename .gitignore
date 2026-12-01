@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+exports/
+local/
+datasets/history/
+*.tmp

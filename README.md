@@ -1,0 +1,37 @@
+# Digital Archive Knowledge Manager (DAKM)
+
+v0.1.0-a1 — catalogue bootstrap and spreadsheet registration CLI.
+
+Independent, reusable knowledge base for digital preservation. Official reference data and professional assessments are separate. No contributed assessments are included in this initial version.
+
+## Install and initialize (Windows PowerShell)
+
+See `docs/SOURCE-SNAPSHOT.md` for the inspected commit pins. If needed, clone the official PRONOM repository first: `git clone https://github.com/nationalarchives/pronom.git C:\git\nationalarchives\pronom`.
+
+```powershell
+py -m pip install -r requirements.txt
+py -m app init-catalog --pronom C:\git\nationalarchives\pronom --dwm C:\git\IKAMR\data-workflow-manager --reference-root C:\git\IKAMR\digital-archive-workflow
+py -m app list
+```
+
+Use the official PRONOM checkout, or specify the exact same revision from `IKAMR/pronom` with `--pronom-origin https://github.com/IKAMR/pronom`. The application records actual file hashes and checkout revisions, including uncommitted source content; ensure clean checkouts before generating a publishable catalogue. DWM should be on dev-0.2.7-alpha. The tool does not fetch or modify the source repositories. Source registry coverage is preserved and may be partial. Metadata identifiers also come from the official XSD files for Noark 5 v3.1, v4.0 and v5.0. The catalogue shipped in this ZIP is an empty bootstrap placeholder; initialize locally before exporting.
+
+## Export and import
+
+```powershell
+py -m app export exports\pronom.xlsx --dataset pronom
+py -m app export exports\metadata.ods --dataset metadata
+py -m app export exports\tests.ods --dataset tests
+py -m app export exports\all.xlsx
+py -m app import exports\metadata.ods
+py -m app import exports\metadata.ods --apply
+py -m app export exports\metadata_existing.xlsx --dataset metadata --mode existing
+```
+
+Dataset names: pronom, metadata, requirements, valuesets, values, concepts, tests, workflow, policies, identification, review. Use `--reference noark.5.meta.M300` (repeatable) for a selected subset. Use `--data local` before the command to keep a separate private working store; initialize it separately. Blank templates include reference identifiers and available versions, with no professional texts. Edit only scope and subsequent contribution columns. Duplicate a row and clear its assessment ID/revision to add a separate assessment. General scope applies to known applicable versions, or is unversioned when the source gives no version applicability; selected scope requires explicit version flags. Related references are links only, not format determinations. Additional targets allow one assessment to apply to multiple keys of the same dataset. Noark versions are stored as fully qualified IDs (e.g. noark.5.5.0). The References sheet displays source descriptions and details. Imports are preview-only unless `--apply` is supplied; they reject stale workbooks, edited reference columns and unknown references. Existing text cannot be cleared implicitly. Retirement is explicit. Changes remain drafts, never auto-published.
+
+## Tests
+
+`py -m unittest discover -s tests -v` or `test.bat`.
+
+No GUI, ODS dropdown validation, remote publishing, SQLite, CSV, official requirements coverage completion or automatic synchronization in this first alpha. Do not commit private job information. Licenses for original code and contributions must be agreed before public redistribution; source material retains original terms.

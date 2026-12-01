@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DAKM assessment v1",
+  "type": "object",
+  "required": [
+    "id",
+    "reference",
+    "revision",
+    "scope",
+    "applicable_versions",
+    "language",
+    "comment",
+    "recommended_action",
+    "related_references",
+    "merge_mode",
+    "review_status",
+    "additional_targets"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "reference": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "scope": {
+      "enum": [
+        "all",
+        "selected"
+      ]
+    },
+    "applicable_versions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "noark.5.3.1",
+          "noark.5.4.0",
+          "noark.5.5.0"
+        ]
+      }
+    },
+    "language": {
+      "type": "string"
+    },
+    "comment": {
+      "type": "string"
+    },
+    "recommended_action": {
+      "type": "string"
+    },
+    "related_references": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "merge_mode": {
+      "enum": [
+        "append",
+        "replace"
+      ]
+    },
+    "review_status": {
+      "enum": [
+        "draft",
+        "reviewed",
+        "approved",
+        "retired"
+      ]
+    },
+    "additional_targets": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
