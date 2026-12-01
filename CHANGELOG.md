@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.0-a2
+
+- Shared multilingual assessment records; Bokmal and Nynorsk aliases and repeatable language selection.
+- XLSX/ODS multilingual round-trip, independent translation revisions, explicit fallback, schema 1 migration.
+- Preserve local catalogue and assessment store in delta distribution.
+
+# Changelog
+
 ## v0.1.0-a1
 - Independent Python reference catalogue builder for PRONOM and Noark/DWM source checkouts.
 - Empty professional assessment store and common reference namespaces.

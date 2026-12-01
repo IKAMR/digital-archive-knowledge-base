@@ -8,3 +8,7 @@
 6. Re-export a populated workbook for subsequent editing. An old workbook is rejected after any applied changes.
 
 The reference and technical test definitions are not edited by spreadsheet import. Blank new rows are ignored, blank cells cannot delete an existing value, and retirement requires an explicit action. Drafts are local and not automatically approved or published. XLSX has dropdown validations; ODS uses the same textual values and import checks but does not yet include native dropdowns. The initial alpha is CLI-only; no GUI or concurrent editing support yet.
+
+## a2 languages
+
+Select language(s) at export using `--language NO-BM` or `--language NO-NN` (repeatable). Default: both. The spreadsheet uses one row per language, not separate worksheets. For a new multilingual assessment keep shared fields identical across language rows. For an existing assessment keep its ID and revision. Import preview precedes apply. Re-export after any applied update; older exports are rejected.

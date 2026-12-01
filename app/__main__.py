@@ -4,16 +4,16 @@ from collections import Counter
 from . import core, sheets
 
 def main():
-    p=argparse.ArgumentParser(description='DAKM v0.1.0-a1')
+    p=argparse.ArgumentParser(description='DAKM v0.1.0-a2')
     p.add_argument('--data',type=Path,default=core.ROOT/'datasets')
     sub=p.add_subparsers(dest='command',required=True)
     b=sub.add_parser('init-catalog');b.add_argument('--pronom',required=True);b.add_argument('--dwm',required=True);b.add_argument('--reference-root',required=True);b.add_argument('--pronom-origin',choices=['https://github.com/nationalarchives/pronom','https://github.com/IKAMR/pronom'],default='https://github.com/nationalarchives/pronom')
     sub.add_parser('list')
-    e=sub.add_parser('export');e.add_argument('file',type=Path);e.add_argument('--dataset',default='all');e.add_argument('--mode',choices=['empty','existing'],default='empty');e.add_argument('--reference',action='append',default=[]);e.add_argument('--language',default='nb')
+    e=sub.add_parser('export');e.add_argument('file',type=Path);e.add_argument('--dataset',default='all');e.add_argument('--mode',choices=['empty','existing'],default='empty');e.add_argument('--reference',action='append',default=[]);e.add_argument('--language',action='append',default=None)
     i=sub.add_parser('import');i.add_argument('file',type=Path);i.add_argument('--apply',action='store_true')
     a=p.parse_args(); cpath=a.data/'catalog.json';spath=a.data/'assessments.json'
     try:
-        store=core.read(spath) if spath.exists() else core.empty_assessments()
+        store=core.migrate(core.read(spath)) if spath.exists() else core.empty_assessments()
         if a.command=='init-catalog':
             cat=core.build_catalog(a.pronom,a.dwm,a.reference_root,a.pronom_origin)
             if store['assessments'] and set(k for x in store['assessments'] for k in [x['reference'],*x.get('additional_targets',[]),*x.get('related_references',[])])-set(core.ref_map(cat)): raise ValueError('New catalogue would orphan assessments')
@@ -25,7 +25,7 @@ def main():
         if a.command=='list': print(Counter(r['dataset'] for r in cat['references']));print('Assessments:',len(store['assessments']))
         elif a.command=='export':
             if a.dataset!='all' and a.dataset not in {r['dataset'] for r in cat['references']}: raise ValueError('Unknown dataset')
-            rows=core.rows_for(cat,store,a.dataset,a.mode,a.reference,a.language)
+            rows=core.rows_for(cat,store,a.dataset,a.mode,a.reference,a.language or core.DEFAULTS)
             if not rows: raise ValueError('Empty selection')
             sheets.write(a.file,rows,core.make_manifest(cat,store,rows),core.reference_rows(cat,rows));print(f'Exported {len(rows)} rows to {a.file}')
         elif a.command=='import':

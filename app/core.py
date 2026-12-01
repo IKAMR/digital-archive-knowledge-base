@@ -151,22 +151,6 @@ def ref_map(catalog): return {r['reference']:r for r in catalog['references']}
 def reference_prefix(r):
     return [r['reference'],r['name'],r['version'],r['category'],r['mime'],'; '.join(r['sources']),'; '.join(r['available_versions'])]
 
-def rows_for(catalog, store, dataset='all', mode='empty', selected=(), language='nb'):
-    refs=ref_map(catalog); selected=set(selected)
-    if selected-set(refs): raise ValueError('Unknown selected reference')
-    eligible={key for key,r in refs.items() if (dataset=='all' or r['dataset']==dataset) and (not selected or key in selected)}
-    rows=[]; covered=set()
-    if mode=='existing':
-        for a in store['assessments']:
-            targets={a['reference'],*a.get('additional_targets',[])}
-            if not (targets & eligible) or a['language']!=language or a['review_status']=='retired': continue
-            covered.update(targets)
-            prefix=reference_prefix(refs[a['reference']])
-            rows.append(prefix+[a['id'],str(a['revision']),a['scope'],*['Ja' if version_id(v) in a['applicable_versions'] else '' for v in VERSIONS],a['language'],a['comment'],a['recommended_action'],'; '.join(a['related_references']),a['merge_mode'],'','; '.join(a.get('additional_targets',[]))])
-    for key in sorted(eligible-covered):
-        rows.append(reference_prefix(refs[key])+['','','all','','','',language,'','','','append','',''])
-    return sorted(rows,key=lambda row:(row[0],row[7]))
-
 def reference_rows(catalog, rows):
     keys={r[0] for r in rows}
     result=[['Reference','Noark version','Reference name','Reference description','Reference details','Source']]
@@ -178,50 +162,95 @@ def reference_rows(catalog, rows):
                 result.append([r['reference'],v,defn['name'],desc[offset:offset+16000],detail[offset:offset+16000],source])
     return result
 
-def make_manifest(catalog, store, rows):
-    return {'schema_version':'1','catalog_revision':catalog['revision'],'store_revision':str(store['revision']),'exported_refs':json.dumps(sorted({r[0] for r in rows}),ensure_ascii=False),'reference_digest':digest(sorted({r[0]:r[:7] for r in rows}.values()))}
+# Schema 2: shared applicability, language-specific texts and revisions.
+from . import legacy
+from .languages import normalize, DEFAULTS
+from copy import deepcopy
 
-def apply_import(catalog, store, manifest, rows):
-    if manifest.get('schema_version')!='1' or manifest.get('catalog_revision')!=catalog['revision']: raise ValueError('Reference catalogue revision mismatch')
+def empty_assessments(): return {'schema_version':2,'revision':0,'assessments':[]}
+
+def migrate(store):
+    if store['schema_version']==2: return deepcopy(store)
+    if store['schema_version']!=1: raise ValueError('Unsupported assessment schema')
+    result=deepcopy(store); result['schema_version']=2
+    for a in result['assessments']:
+        lang=normalize(a.pop('language')); a['translations']={lang:{'comment':a.pop('comment'),'recommended_action':a.pop('recommended_action'),'revision':a['revision'],'review_status':a['review_status']}}
+    return result
+
+def rows_for(catalog,store,dataset='all',mode='empty',selected=(),language=DEFAULTS):
+    store=migrate(store); langs=tuple(dict.fromkeys(normalize(x) for x in ([language] if isinstance(language,str) else language)))
+    refs=ref_map(catalog); selected=set(selected)
+    if selected-set(refs): raise ValueError('Unknown selected reference')
+    eligible={k for k,r in refs.items() if (dataset=='all' or r['dataset']==dataset) and (not selected or k in selected)}
+    rows=[]; covered=set()
+    if mode=='existing':
+        for a in store['assessments']:
+            targets={a['reference'],*a['additional_targets']}
+            if not targets&eligible or a['review_status']=='retired': continue
+            covered.update(targets)
+            for lang in langs:
+                t=a['translations'].get(lang,{})
+                rows.append(reference_prefix(refs[a['reference']])+[a['id'],str(a['revision']),a['scope'],*['Ja' if version_id(v) in a['applicable_versions'] else '' for v in VERSIONS],lang,t.get('comment',''),t.get('recommended_action',''),'; '.join(a['related_references']),a['merge_mode'],'','; '.join(a['additional_targets'])])
+    for key in sorted(eligible-covered):
+        for lang in langs: rows.append(reference_prefix(refs[key])+['','','all','','','',lang,'','','','append','',''])
+    return sorted(rows,key=lambda r:(r[0],r[7],r[13]))
+
+def make_manifest(catalog,store,rows):
+    m=legacy.make_manifest(catalog,store,rows);m['schema_version']='2';m['languages']=json.dumps(sorted({r[13] for r in rows}));return m
+
+def apply_import(catalog,store,manifest,rows):
+    store=migrate(store)
+    if manifest.get('schema_version')!='2': raise ValueError('Export a new a2 workbook before importing')
     if manifest.get('store_revision')!=str(store['revision']): raise ValueError('Stale workbook: export again')
+    if manifest.get('catalog_revision')!=catalog['revision']: raise ValueError('Reference catalogue revision mismatch')
     allowed=set(json.loads(manifest['exported_refs'])); refs=ref_map(catalog)
-    official={r[0]:r[:7] for r in rows_for(catalog,store)}
+    official={k:reference_prefix(r) for k,r in refs.items()}
     if not allowed<=set(official) or manifest.get('reference_digest')!=digest(sorted(official[k] for k in allowed)): raise ValueError('Invalid manifest references')
-    current={a['id']:dict(a) for a in store['assessments']}; seen=set(); pending=[]; counts=Counter()
+    langs=set(json.loads(manifest['languages'])); current={a['id']:a for a in store['assessments']}; groups={}; seen=set(); counts=Counter(); pending=[]
+    shared=('reference','scope','applicable_versions','related_references','merge_mode','additional_targets')
     for n,row in enumerate(rows,2):
         if not any(row): continue
-        if len(row)!=len(FIELDS): raise ValueError(f'Row {n}: wrong column count')
-        r=dict(zip(FIELDS,row)); key=r['reference']
-        if key not in allowed or key not in refs or row[:7]!=official[key]: raise ValueError(f'Row {n}: invalid or edited reference')
-        ident=r['assessment_id']; action=r['action'].strip().lower()
-        if action not in ('','retire'): raise ValueError(f'Row {n}: invalid action')
-        if ident:
-            if ident in seen or ident not in current: raise ValueError(f'Row {n}: invalid or duplicate assessment ID')
-            seen.add(ident); old=current[ident]
-            if old['review_status']=='retired' or old['reference']!=key or str(old['revision'])!=r['revision']: raise ValueError(f'Row {n}: revision/reference mismatch')
-            if action=='retire':
-                updated=dict(old,revision=old['revision']+1,review_status='retired'); pending.append(updated); counts['retired']+=1; continue
-        else:
-            old=None
-            if action or r['revision']: raise ValueError(f'Row {n}: invalid new record')
-        if not (r['comment'].strip() or r['recommended_action'].strip() or r['related_references'].strip() or r['additional_targets'].strip()):
-            if old: raise ValueError(f'Row {n}: blanking an existing assessment is not allowed; use retire')
-            counts['empty']+=1; continue
-        versions=[version_id(v) for v in VERSIONS if r[v].strip().lower() in ('ja','yes','true','1','x')]
-        if any(r[v].strip().lower() not in ('','ja','yes','true','1','x','nei','no','false','0') for v in VERSIONS): raise ValueError(f'Row {n}: invalid version selection')
-        scope=r['scope'].strip().lower(); available=refs[key]['available_versions']
-        if scope not in ('all','selected') or (scope=='all' and versions) or (scope=='selected' and (not versions or not set(versions)<=set(available))): raise ValueError(f'Row {n}: invalid applicability')
-        related=[x.strip() for x in r['related_references'].split(';') if x.strip()]
-        if set(related)-set(refs): raise ValueError(f'Row {n}: unknown related reference')
-        targets=sorted(set(x.strip() for x in r['additional_targets'].split(';') if x.strip()))
-        targets=targets or (old or {}).get('additional_targets',[])
-        if key in targets or any(x not in refs or refs[x]['dataset']!=refs[key]['dataset'] for x in targets): raise ValueError(f'Row {n}: invalid additional target')
-        if scope=='selected' and any(not set(versions)<=set(refs[x]['available_versions']) for x in targets): raise ValueError(f'Row {n}: target does not support selected versions')
-        if r['merge_mode'] not in ('append','replace') or not re.fullmatch(r'[a-z]{2,3}(?:-[A-Za-z0-9]+)*',r['language']): raise ValueError(f'Row {n}: invalid merge mode/language')
-        payload={'reference':key,'scope':scope,'applicable_versions':versions,'language':r['language'],'comment':r['comment'] or (old or {}).get('comment',''),'recommended_action':r['recommended_action'] or (old or {}).get('recommended_action',''),'related_references':related or (old or {}).get('related_references',[]),'merge_mode':r['merge_mode'],'additional_targets':targets}
-        if old and all(old.get(k)==v for k,v in payload.items()): counts['unchanged']+=1; continue
-        if not old and any(all(a.get(k)==v for k,v in payload.items()) and a['review_status']!='retired' for a in list(current.values())+pending): counts['unchanged']+=1; continue
-        pending.append(dict(payload,id=ident or 'assessment.'+key+'.'+uuid.uuid4().hex,revision=(old['revision']+1 if old else 1),review_status='draft')); counts['updated' if old else 'new']+=1
+        if len(row)!=len(FIELDS): raise ValueError('Wrong column count')
+        r=dict(zip(FIELDS,row)); key=r['reference']; lang=normalize(r['language']); ident=r['assessment_id']; old=current.get(ident)
+        if lang not in langs: raise ValueError('Language not selected for export')
+        if key not in allowed or row[:7]!=official[key]: raise ValueError('Invalid or edited reference')
+        if ident and (not old or old['reference']!=key or old['review_status']=='retired' or str(old['revision'])!=r['revision']): raise ValueError('Revision/reference mismatch')
+        if not ident and r['revision']: raise ValueError('Invalid new record')
+        if r['action'] not in ('','retire'): raise ValueError('Invalid action')
+        if r['action']=='retire' and not old: raise ValueError('Cannot retire new assessment')
+        t=(old or {}).get('translations',{}).get(lang,{})
+        if not any((r['comment'].strip(),r['recommended_action'].strip(),r['action'])) and not t: counts['empty']+=1;continue
+        if old and (ident,lang) in seen: raise ValueError('Duplicate assessment/language')
+        if old: seen.add((ident,lang))
+        # Reuse a1 validation for each row, independent of translation state.
+        flat=dict(old or {},language=lang,comment=t.get('comment',''),recommended_action=t.get('recommended_action','')) if old else None
+        if flat: flat.pop('translations',None)
+        tmp={'schema_version':1,'revision':store['revision'],'assessments':[flat] if flat else []}
+        m=dict(manifest,schema_version='1'); rr=list(row);rr[13]=lang
+        if old and not r['action'] and not (rr[14] or rr[15]): rr[14]=t.get('comment','');rr[15]=t.get('recommended_action','')
+        _,c,p=legacy.apply_import(catalog,tmp,m,[rr]); validated=p[0] if p else flat
+        if not validated: counts['empty']+=1;continue
+        payload={k:validated[k] for k in shared}; group=ident or digest(payload)
+        if group not in groups: groups[group]=(old,payload,{},False)
+        base,prior,translations,retire=groups[group]
+        if prior!=payload: raise ValueError('Conflicting shared applicability across translations')
+        if lang in translations: raise ValueError('Duplicate new assessment/language; import separately for distinct comments with identical scope')
+        translations[lang]=(validated['comment'],validated['recommended_action'])
+        groups[group]=(base,prior,translations,retire or r['action']=='retire')
+    for old,payload,translations,retire in groups.values():
+        a=deepcopy(old) if old else dict(payload,id='assessment.'+payload['reference']+'.'+uuid.uuid4().hex,revision=0,review_status='draft',translations={})
+        changed=not old or any(a[k]!=v for k,v in payload.items())
+        if changed and old:
+            for t in a['translations'].values(): t['review_status']='draft';t['revision']+=1
+        a.update(payload)
+        for lang,(comment,action) in translations.items():
+            t=a['translations'].get(lang,{})
+            if not t or (comment,action)!=(t['comment'],t['recommended_action']):
+                a['translations'][lang]={'comment':comment,'recommended_action':action,'revision':t.get('revision',0)+1,'review_status':'draft'};changed=True
+        if retire: a['review_status']='retired';changed=True
+        elif changed: a['review_status']='draft'
+        if changed:
+            a['revision']+=1;pending.append(a);counts['retired' if retire else 'updated' if old else 'new']+=1
+        else: counts['unchanged']+=1
     for a in pending: current[a['id']]=a
-    result={'schema_version':1,'revision':store['revision']+bool(pending),'assessments':sorted(current.values(),key=lambda a:a['id'])}
-    return result,dict(counts),pending
+    return {'schema_version':2,'revision':store['revision']+bool(pending),'assessments':sorted(current.values(),key=lambda a:a['id'])},dict(counts),pending

@@ -1,6 +1,6 @@
 # Digital Archive Knowledge Manager (DAKM)
 
-v0.1.0-a1 — catalogue bootstrap and spreadsheet registration CLI.
+v0.1.0-a2 — catalogue bootstrap and spreadsheet registration CLI.
 
 Independent, reusable knowledge base for digital preservation. Official reference data and professional assessments are separate. No contributed assessments are included in this initial version.
 
@@ -14,7 +14,7 @@ py -m app init-catalog --pronom C:\git\nationalarchives\pronom --dwm C:\git\IKAM
 py -m app list
 ```
 
-Use the official PRONOM checkout, or specify the exact same revision from `IKAMR/pronom` with `--pronom-origin https://github.com/IKAMR/pronom`. The application records actual file hashes and checkout revisions, including uncommitted source content; ensure clean checkouts before generating a publishable catalogue. DWM should be on dev-0.2.7-alpha. The tool does not fetch or modify the source repositories. Source registry coverage is preserved and may be partial. Metadata identifiers also come from the official XSD files for Noark 5 v3.1, v4.0 and v5.0. The catalogue shipped in this ZIP is an empty bootstrap placeholder; initialize locally before exporting.
+Use the official PRONOM checkout, or specify the exact same revision from `IKAMR/pronom` with `--pronom-origin https://github.com/IKAMR/pronom`. The application records actual file hashes and checkout revisions, including uncommitted source content; ensure clean checkouts before generating a publishable catalogue. DWM should be on dev-0.2.7-alpha. The tool does not fetch or modify the source repositories. Source registry coverage is preserved and may be partial. Metadata identifiers also come from the official XSD files for Noark 5 v3.1, v4.0 and v5.0. Initialize locally before exporting if the catalogue is empty. The a2 delta preserves existing catalogue and assessment files.
 
 ## Export and import
 
@@ -35,3 +35,14 @@ Dataset names: pronom, metadata, requirements, valuesets, values, concepts, test
 `py -m unittest discover -s tests -v` or `test.bat`.
 
 No GUI, ODS dropdown validation, remote publishing, SQLite, CSV, official requirements coverage completion or automatic synchronization in this first alpha. Do not commit private job information. Licenses for original code and contributions must be agreed before public redistribution; source material retains original terms.
+
+## Languages (a2)
+
+Default export includes both Bokmal (nb-NO / NO-BM) and Nynorsk (nn-NO / NO-NN), one row per language. Select one or more languages with repeatable `--language` options.
+
+```powershell
+py -m app export exports\pronom_nn.ods --dataset pronom --language NO-NN
+py -m app export exports\metadata_both.xlsx --dataset metadata --language NO-BM --language NO-NN --mode existing
+```
+
+One assessment ID shares applicability and targets; each translation has its own revision and review status. New rows with identical shared fields and different languages are grouped automatically. To register multiple distinct assessments with identical shared fields in the same language, import them in separate workbooks. Existing rows with the same ID must agree on shared fields; changing shared fields resets existing translations to draft. Retirement applies to the whole assessment. Blank language rows do not create translations or remove text. Import updates only included translations. Schema 1 stores are migrated in memory; the next successful applied change writes schema 2. Re-export a1 spreadsheets before importing. No automatic translation. Approved text lookup supports explicit, labelled fallback via `app.languages.lookup`; no GUI/report integration yet.
