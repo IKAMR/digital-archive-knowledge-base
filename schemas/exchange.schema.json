@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DAKM assessment exchange v1",
+  "type": "object",
+  "required": [
+    "kind",
+    "exchange_schema_version",
+    "manifest",
+    "rows"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "dakm.assessment-exchange"
+    },
+    "exchange_schema_version": {
+      "const": 1
+    },
+    "manifest": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "exchange_version",
+        "profile",
+        "catalog_revision",
+        "store_revision",
+        "exported_refs",
+        "reference_digest",
+        "languages",
+        "assessment_baselines"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "2"
+        },
+        "exchange_version": {
+          "const": "1"
+        },
+        "profile": {
+          "const": "profile.common"
+        }
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "reference",
+          "name",
+          "version",
+          "category",
+          "mime",
+          "source",
+          "available_versions",
+          "assessment_id",
+          "revision",
+          "scope",
+          "3.1",
+          "4.0",
+          "5.0",
+          "language",
+          "comment",
+          "recommended_action",
+          "related_references",
+          "merge_mode",
+          "action",
+          "additional_targets"
+        ],
+        "properties": {
+          "reference": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "mime": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "available_versions": {
+            "type": "string"
+          },
+          "assessment_id": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "3.1": {
+            "type": "string"
+          },
+          "4.0": {
+            "type": "string"
+          },
+          "5.0": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "recommended_action": {
+            "type": "string"
+          },
+          "related_references": {
+            "type": "string"
+          },
+          "merge_mode": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "additional_targets": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

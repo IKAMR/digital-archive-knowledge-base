@@ -1,6 +1,6 @@
 {
   "application": "Digital Archive Knowledge Manager",
-  "version": "0.1.0-a7",
+  "version": "0.1.0-a8",
   "schema_version": 1,
   "catalog_state": "requires_local_initialization",
   "assessment_state": "empty",
@@ -10,5 +10,11 @@
   ],
   "assessment_schema_version": 2,
   "profile_schema_version": 1,
-  "consumer_bundle_schema_version": 1
+  "consumer_bundle_schema_version": 1,
+  "exchange_formats": [
+    "xlsx",
+    "ods",
+    "json"
+  ],
+  "exchange_schema_version": 1
 }

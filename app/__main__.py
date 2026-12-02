@@ -5,7 +5,7 @@ from collections import Counter
 from . import core, profiles, consumer
 
 def main():
-    p=argparse.ArgumentParser(description='DAKM v0.1.0-a7')
+    p=argparse.ArgumentParser(description='DAKM v0.1.0-a8')
     p.add_argument('--debug',action='store_true',help='Show full traceback on errors')
     p.add_argument('--data',type=Path,default=core.ROOT/'datasets')
     p.add_argument('--depot-root',type=Path,default=core.ROOT/'local'/'depots')
@@ -14,8 +14,8 @@ def main():
     b=sub.add_parser('init-catalog');b.add_argument('--pronom',required=True);b.add_argument('--dwm',required=True);b.add_argument('--reference-root',required=True);b.add_argument('--pronom-origin',choices=['https://github.com/nationalarchives/pronom','https://github.com/IKAMR/pronom'],default='https://github.com/nationalarchives/pronom')
     sub.add_parser('list');sub.add_parser('profiles');sub.add_parser('gui',help='Open the common knowledge editor')
     c=sub.add_parser('create-profile');c.add_argument('id');c.add_argument('--name',required=True)
-    e=sub.add_parser('export');e.add_argument('file',type=Path);e.add_argument('--dataset',default='all');e.add_argument('--mode',choices=['empty','existing','own','effective'],default='empty');e.add_argument('--reference',action='append',default=[]);e.add_argument('--language',action='append',default=None)
-    i=sub.add_parser('import');i.add_argument('file',type=Path);i.add_argument('--apply',action='store_true')
+    e=sub.add_parser('export');e.add_argument('file',type=Path);e.add_argument('--dataset',default='all');e.add_argument('--mode',choices=['empty','existing','own','effective','professional'],default='empty');e.add_argument('--reference',action='append',default=[]);e.add_argument('--language',action='append',default=None);e.add_argument('--status',choices=['all','registered','missing','draft','reviewed','approved'],default='all');e.add_argument('--contributor',default='');e.add_argument('--source',default='');e.add_argument('--overwrite',action='store_true')
+    i=sub.add_parser('import');i.add_argument('file',type=Path);i.add_argument('--apply',action='store_true');i.add_argument('--select',action='append',default=[]);i.add_argument('--accept-conflict',action='append',default=[])
     l=sub.add_parser('lookup');l.add_argument('reference');l.add_argument('--language',default='NO-BM');l.add_argument('--version');l.add_argument('--fallback',action='append',default=[]);l.add_argument('--include-drafts',action='store_true')
     q=sub.add_parser('verify-catalog');q.add_argument('--strict',action='store_true');q.add_argument('--pronom');q.add_argument('--dwm');q.add_argument('--reference-root')
     q=sub.add_parser('approve');q.add_argument('assessment_id');q.add_argument('--language',required=True);q.add_argument('--assessment-revision',type=int,required=True);q.add_argument('--translation-revision',type=int,required=True)
@@ -84,8 +84,30 @@ def main():
             bundle=consumer.build_bundle(cat,common,store if profile!=profiles.COMMON else None,profile,a.strict)
             core.save(a.file,bundle);print(f'Bundle: {a.file} ({bundle["bundle_revision"]})')
         elif a.command=='list': print(profile);print(Counter(r['dataset'] for r in cat['references']));print('Assessments:',len(store['assessments']))
+        elif a.command=='export' and profile==profiles.COMMON:
+            from . import exchange, editor
+            session=editor.Session(a.data)
+            rows,manifest=exchange.export_rows(session.catalog,session.store,dataset=a.dataset,
+                    mode='existing' if a.mode in ('own','effective') else a.mode,references=a.reference or None,
+                    languages=a.language or core.DEFAULTS,status=a.status,contributor=a.contributor,source=a.source)
+            session.assert_current()
+            exchange.write(a.file,session.catalog,rows,manifest,data=a.data,overwrite=a.overwrite)
+            print(f'Exported {len(rows)} rows to {a.file} ({profile})')
+        elif a.command=='import' and profile==profiles.COMMON:
+            from . import exchange, editor
+            session=editor.Session(a.data); rows,manifest=exchange.read(a.file)
+            plan=exchange.preview(session.catalog,session.store,rows,manifest); print(plan.counts())
+            for item in plan.items:
+                if item.status!='unchanged': print(f'{item.status}: {item.key} | {item.reference} | {item.reason}')
+            if a.apply:
+                if any(i.status=='conflict' for i in plan.items) and not a.select:
+                    raise ValueError('Conflicts require explicit selection; review in GUI or use --select and --accept-conflict.')
+                count=plan.apply(session,a.select or None,accept_conflicts=a.accept_conflict)
+                print(f'Applied {count} assessments locally; no publication.' if count else 'No changes.')
+            else: print('Preview only; no changes saved.')
         elif a.command=='export':
             from . import sheets
+            if a.mode=='professional' or a.status!='all' or a.contributor or a.source or a.file.suffix.lower()=='.json': raise ValueError('New exchange features are common-profile only')
             if a.dataset!='all' and a.dataset not in {r['dataset'] for r in cat['references']}: raise ValueError('Unknown dataset')
             rows=core.rows_for(cat,store,a.dataset,'empty' if a.mode=='empty' else 'existing',a.reference,a.language or core.DEFAULTS)
             if not rows: raise ValueError('Empty selection')
@@ -94,6 +116,7 @@ def main():
             sheets.write(a.file,rows,manifest,core.reference_rows(cat,rows),profiles.inherited_rows(common,rows) if inherited else None);print(f'Exported {len(rows)} rows to {a.file} ({profile})')
         elif a.command=='import':
             from . import sheets
+            if a.select or a.accept_conflict: raise ValueError('Selective exchange is common-profile only')
             rows,manifest=sheets.read(a.file);profiles.check_manifest(manifest,profile,store,common)
             if profile==profiles.COMMON and any(r[17] in ('inherit','suppress') for r in rows): raise ValueError('inherit/suppress are depot-only')
             result,counts,pending=core.apply_import(cat,store,manifest,rows);print(counts)

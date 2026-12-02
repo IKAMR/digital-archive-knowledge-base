@@ -157,7 +157,7 @@ class ApprovalDialog(QDialog):
 class Window(QMainWindow):
     def __init__(self,data):
         super().__init__(); self.data_path=data; self.session=editor.Session(data); self.browser=Browser(self.session.catalog,self.session.store)
-        self.setWindowTitle('Digital Archive Knowledge Manager | v0.1.0-a7'); self.resize(1400,850)
+        self.setWindowTitle('Digital Archive Knowledge Manager | v0.1.0-a8'); self.resize(1400,850)
         root=QWidget(); self.setCentralWidget(root); layout=QVBoxLayout(root)
         layout.addWidget(QLabel('Felles kunnskapsbase (profile.common) – faglig vedlikehold'))
         bar=QHBoxLayout(); layout.addLayout(bar)
@@ -169,9 +169,11 @@ class Window(QMainWindow):
         self.version.addItem('Alle','all')
         for v in core.VERSION_IDS: self.version.addItem(v.removeprefix('noark.5.'),v)
         search_bar=QHBoxLayout(); layout.addLayout(search_bar); search_bar.addWidget(self.query,1); refresh=QPushButton('Last på nytt'); search_bar.addWidget(refresh)
+        self.export_button=QPushButton('Eksporter delsett …'); self.import_button=QPushButton('Importer delsett …'); search_bar.addWidget(self.export_button); search_bar.addWidget(self.import_button)
+        self.export_button.clicked.connect(self.export_subset); self.import_button.clicked.connect(self.import_subset)
         split=QSplitter(Qt.Orientation.Vertical); layout.addWidget(split,1)
         self.table=QTableView(); self.model=TableModel(self); self.proxy=QSortFilterProxyModel(self); self.proxy.setSourceModel(self.model); self.proxy.setSortRole(Qt.ItemDataRole.UserRole); self.proxy.setSortCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive); self.table.setModel(self.proxy); self.table.setSortingEnabled(True); self.table.sortByColumn(0,Qt.SortOrder.AscendingOrder)
-        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows); self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection); self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers); self.table.setAlternatingRowColors(True)
+        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows); self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection); self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers); self.table.setAlternatingRowColors(True)
         header=self.table.horizontalHeader(); header.setSectionResizeMode(QHeaderView.ResizeMode.Interactive); header.setStretchLastSection(False)
         for i,w in enumerate((245,280,155,95,115,160,65,135)): self.table.setColumnWidth(i,w)
         header.setSectionResizeMode(1,QHeaderView.ResizeMode.Stretch)
@@ -274,6 +276,22 @@ class Window(QMainWindow):
     def approve_visible(self):
         # Flush pending search text so the preview matches the current filters.
         self.update_table(); self.approve_items(approvals(self.model.entries,self.language.currentData(),self.status.currentData()))
+
+    def export_subset(self):
+        from .exchange_gui import ExportDialog
+        # Flush pending search, but preserve multi-selection when the view is current.
+        if self.timer.isActive(): self.update_table()
+        visible=[e.reference['reference'] for e in self.model.entries]
+        marked=[self.model.entries[self.proxy.mapToSource(i).row()].reference['reference'] for i in self.table.selectionModel().selectedRows()]
+        dialog=ExportDialog(self,self.session,visible,marked,self.language.currentData(),self.status.currentData(),self.dataset.currentData())
+        if dialog.exec()==QDialog.DialogCode.Accepted:
+            self.statusBar().showMessage(f'Eksporterte {dialog.exported_count} rader til {dialog.saved_path.name}.',7000)
+
+    def import_subset(self):
+        from .exchange_gui import choose_import
+        dialog=choose_import(self,self.session)
+        if dialog is not None and dialog.exec()==QDialog.DialogCode.Accepted:
+            self._refresh_session_view(); self.statusBar().showMessage(f'{dialog.applied_count} vurderinger importert lokalt. Ingen publisering.',7000)
 
     def show_history(self):
         a=self.current_assessment()

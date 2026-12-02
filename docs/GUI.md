@@ -1,4 +1,4 @@
-# Grafisk arbeidsflate (a7)
+# Grafisk arbeidsflate (a8)
 
 DAKM bruker PySide6 (Qt). Installer og start fra roten av repositoriet:
 
@@ -12,7 +12,7 @@ Kun en kompatibel ordinær 64-bit Python (3.10 eller nyere) må være forhåndsi
 
 Uten argumenter starter `start.bat` Qt-grensesnittet. Ved oppstartsfeil forblir konsollvinduet åpent med feilmeldingen. Med argumenter brukes CLI. `gui.bat` videresender til `start.bat`; gamle `run.bat` kan fjernes.
 
-Arbeidsflaten åpner eksisterende `datasets/catalog.json` og `datasets/assessments.json` for felles profil. Katalogen er skrivebeskyttet; bare eksplisitt lagring og godkjenning endrer vurderingsfilen. Hvis katalogen ikke er initialisert, vises en feilmelding. Etter CLI-import kan du bruke Last på nytt.
+Arbeidsflaten åpner eksisterende `datasets/catalog.json` og `datasets/assessments.json` for felles profil. Katalogen er skrivebeskyttet; bare eksplisitt lagring, import og godkjenning endrer vurderingsfilen. Hvis katalogen ikke er initialisert, vises en feilmelding. Etter CLI-import kan du bruke Last på nytt.
 
 Velg datasett, målform, status og eventuelt Noark-versjon. Søk i referansedata og tekster på valgt målform. Kolonner kan sorteres; velg en referanse for å se faglige tekster og kildedata i separate faner. Tekster med flere mål vises under hver relevant referanse, men totalen teller unike vurderinger. Status er språkspesifikk; tilbaketrukne vurderinger vises som tilbaketrukne. Ingen automatisk språkreserve. Noark-versjonsfilteret gjelder referansekatalogen; tekstens virkeområde vises i detaljene.
 
@@ -30,7 +30,7 @@ Velg datasett, målform, status og eventuelt Noark-versjon. Søk i referansedata
 - Begge handlinger viser de konkrete tekstene, målform, virkeområde og revisjoner. Kryss av for gjennomgang før godkjenning. Godkjenning lagres lokalt i én transaksjon; godkjente oversettelser blir tilgjengelige i neste kunnskapspakke. Den andre målformen endres ikke.
 - **Historikk** viser gjeldende vurdering og tidligere lokale revisjoner fra `datasets/history/`. Historikk er skrivebeskyttet; ingen gjenoppretting i a7.
 
-Etter lagring eller godkjenning oppdateres tabell og filterstatus. Ved endringer på disk etter innlasting avviser GUI lagring/godkjenning: bruk Last på nytt. Dette er fortsatt en lokal enkeltbruker-/single-writer-løsning, ikke en flerbrukerdatabase. Historikk lagres før endring; samme JSON-modell som CLI og regneark. Nye regneark må eksporteres etter endring av datasettet. Ingen automatisk Git-commit, publisering eller kunnskapspakkebygging.
+Etter lagring eller godkjenning oppdateres tabell og filterstatus. Ved endringer på disk etter innlasting avviser GUI lagring/godkjenning: bruk Last på nytt. Dette er fortsatt en lokal enkeltbruker-/single-writer-løsning, ikke en flerbrukerdatabase. Historikk lagres før endring; samme JSON-modell som CLI og regneark. A8-utveksling kontrollerer den enkelte vurdering; eldre regneark må eksporteres på nytt etter registerendringer. Ingen automatisk Git-commit, publisering eller kunnskapspakkebygging.
 
 Når fagtekstene er godkjent, bygg pakke med:
 
@@ -38,4 +38,6 @@ Når fagtekstene er godkjent, bygg pakke med:
 .\start.bat build-bundle local\knowledge-common.json --strict
 ```
 
-Import og eksport av valgfrie delsett fra GUI kommer i a8. Depotspesifikke profiler er ikke i GUI-omfanget. Eksisterende CLI er beholdt.
+## Utveksling av delsett
+
+Bruk **Eksporter delsett** / **Importer delsett** i hovedvinduet. Merk flere referanser med Ctrl/Shift eller bruk søk og filter for å velge viste referanser. A8 støtter XLSX, ODS og JSON med målform-/statusfilter, forhåndsvisning, sammenligning og selektiv import. Se [Utveksling](EXCHANGE.md). Depotspesifikke profiler er ikke i GUI-omfanget. Eksisterende CLI er beholdt.

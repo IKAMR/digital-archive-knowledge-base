@@ -16,3 +16,7 @@ See [Depot profiles](DEPOT-PROFILES.md) for profile identity, storage, inheritan
 ## Qt editing (a7)
 
 The GUI uses the existing schema 2 common store and consumer validator. A successful change increments the store revision once; each changed assessment and translation increments once. Shared changes invalidate active translation approvals, while text-only changes preserve other translations. Batch approval validates all requested revisions before writing any of them. Local snapshots are stored under ignored `datasets/history/`. No schema migration, depot changes, automatic publication or normative source edits are required.
+
+## a8 exchange
+
+The internal assessment schema is unchanged. Versioned exchange files use the common registration row contract, per-assessment baselines and explicit import selection; see [Exchange](EXCHANGE.md). Audit receipts are local in ignored `datasets/history/`, not in the consumer bundle.

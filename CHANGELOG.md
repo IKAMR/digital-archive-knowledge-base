@@ -1,3 +1,11 @@
+## v0.1.0-a8
+
+- GUI subset exchange in native XLSX, ODS and versioned JSON with reference selection, dataset, language, status and professional-only export.
+- Preview and select assessment groups, compare current/incoming content, explicitly resolve eligible conflicts or skip, preserve omitted translations and unrelated records.
+- Per-assessment baselines allow unrelated edits between export and import; catalogue and profile identity remain strict; legacy DAKM workbooks retain whole-store checks.
+- Common-profile CLI supports JSON, professional-only export, status filters, explicit overwrite and selective import. Imported content is draft; local audit receipts and revision history retained.
+- Existing consumer bundle contract, catalogue, assessment data, depot CLI and Windows launchers preserved. External spreadsheets without a DAKM manifest require mapping before import.
+
 ## v0.1.0-a7
 
 - Create and edit common assessments directly in Qt, including independent Bokmal/Nynorsk text tabs, version applicability, shared targets and related references.

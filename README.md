@@ -1,6 +1,6 @@
 # Digital Archive Knowledge Manager (DAKM)
 
-v0.1.0-a7 — reference catalogue, spreadsheet registration, standalone consumer API and Qt editing/approval workspace.
+v0.1.0-a8 — reference catalogue, Qt editing/approval workspace and subset exchange in XLSX, ODS and JSON; standalone consumer API.
 
 Independent, reusable knowledge base for digital preservation. Official reference data and professional assessments are separate. The software delta does not replace existing local assessments.
 
@@ -14,7 +14,7 @@ See `docs/SOURCE-SNAPSHOT.md` for the inspected commit pins. If needed, clone th
 .\start.bat list
 ```
 
-Use the official PRONOM checkout, or specify the exact same revision from `IKAMR/pronom` with `--pronom-origin https://github.com/IKAMR/pronom`. The application records actual file hashes and checkout revisions, including uncommitted source content; ensure clean checkouts before generating a publishable catalogue. DWM should be on dev-0.2.7-alpha. The tool does not fetch or modify the source repositories. Source registry coverage is preserved and may be partial. Metadata identifiers also come from the official XSD files for Noark 5 v3.1, v4.0 and v5.0. Initialize locally before exporting if the catalogue is empty. The a2 delta preserves existing catalogue and assessment files.
+Use the official PRONOM checkout, or specify the exact same revision from `IKAMR/pronom` with `--pronom-origin https://github.com/IKAMR/pronom`. The application records actual file hashes and checkout revisions, including uncommitted source content; ensure clean checkouts before generating a publishable catalogue. DWM should be on dev-0.2.7-alpha. The tool does not fetch or modify the source repositories. Source registry coverage is preserved and may be partial. Metadata identifiers also come from the official XSD files for Noark 5 v3.1, v4.0 and v5.0. Initialize locally before exporting if the catalogue is empty. Software deltas preserve existing catalogue and assessment files.
 
 If initialization fails, repeat the command with `.\start.bat --debug init-catalog ...` (use the same source arguments) to show a full traceback. Optional null PRONOM MIME identifiers are left empty, not invented.
 
@@ -30,13 +30,13 @@ If initialization fails, repeat the command with `.\start.bat --debug init-catal
 .\start.bat export exports\metadata_existing.xlsx --dataset metadata --mode existing
 ```
 
-Dataset names: pronom, metadata, requirements, valuesets, values, concepts, tests, workflow, policies, identification, review. Use `--reference noark.5.meta.M300` (repeatable) for a selected subset. Use `--data local` before the command to keep a separate private working store; initialize it separately. Blank templates include reference identifiers and available versions, with no professional texts. Edit only scope and subsequent contribution columns. Duplicate a row and clear its assessment ID/revision to add a separate assessment. General scope applies to known applicable versions, or is unversioned when the source gives no version applicability; selected scope requires explicit version flags. Related references are links only, not format determinations. Additional targets allow one assessment to apply to multiple keys of the same dataset. Noark versions are stored as fully qualified IDs (e.g. noark.5.5.0). The References sheet displays source descriptions and details. Imports are preview-only unless `--apply` is supplied; they reject stale workbooks, edited reference columns and unknown references. Existing text cannot be cleared implicitly. Retirement is explicit. Changes remain drafts, never auto-published.
+Dataset names: pronom, metadata, requirements, valuesets, values, concepts, tests, workflow, policies, identification, review. Use `--reference noark.5.meta.M300` (repeatable) for a selected subset. Use `--data local` before the command to keep a separate private working store; initialize it separately. Blank templates include reference identifiers and available versions, with no professional texts. Edit only scope and subsequent contribution columns. Duplicate a row and clear its assessment ID/revision to add a separate assessment. General scope applies to known applicable versions, or is unversioned when the source gives no version applicability; selected scope requires explicit version flags. Related references are links only, not format determinations. Additional targets allow one assessment to apply to multiple keys of the same dataset. Noark versions are stored as fully qualified IDs (e.g. noark.5.5.0). The References sheet displays source descriptions and details. Imports are preview-only unless `--apply` is supplied; they reject edited reference columns and unknown references. A8 exchanges use assessment-level baselines and explicit conflict review; older workbooks require the original store revision. Existing text cannot be cleared implicitly. Retirement is explicit. Changes remain drafts, never auto-published.
 
 ## Tests
 
 Run `test.bat` on Windows to use the same Python selection as the installer and GUI.
 
-GUI subset import/export, ODS dropdown validation, remote publishing, SQLite, CSV, official requirements coverage completion and automatic synchronization are not implemented. Do not commit private job information. Licenses for original code and contributions must be agreed before public redistribution; source material retains original terms.
+ODS dropdown validation, remote publishing, SQLite, CSV, official requirements coverage completion and automatic synchronization are not implemented. Do not commit private job information. Licenses for original code and contributions must be agreed before public redistribution; source material retains original terms.
 
 ## Languages (a2)
 
@@ -71,3 +71,7 @@ See [Consumer API](docs/CONSUMER-API.md) for catalogue verification, local trans
 ## Grafisk arbeidsflate (a7)
 
 Installer med `install.bat` og start `start.bat`. Alle BAT-filer bruker samme automatiske valg av ordinær 64-bit Python (minimum 3.10). Free-threaded Python, for eksempel 3.14t, velges ikke. Uten argumenter åpner `start.bat` GUI-et. Med argumenter brukes CLI, for eksempel `start.bat list`, i samme Python-miljø. `gui.bat` er et kompatibilitetsalias; den tidligere `run.bat` kan fjernes. Visning, redigering og godkjenning av felles standardtekster med søk, filter, uavhengige målformer og revisjonshistorikk. Godkjenning er lokal; ingen automatisk publisering. Se [GUI](docs/GUI.md).
+
+## Utveksling av delsett (a8)
+
+Velg **Eksporter delsett** eller **Importer delsett** i GUI-et. Velg datasett, viste/merkede referanser, målformer og status, og format XLSX, ODS eller JSON. `--mode professional` eksporterer bare registrerte fagtekster. For felles CLI-eksport til eksisterende fil kreves `--overwrite`. Import viser forslag og konflikter før eksplisitt lagring. Se [Utveksling](docs/EXCHANGE.md) for format, CLI og samarbeidsregler.
