@@ -14,6 +14,8 @@ All three source paths must be supplied together. Use clean, reviewed source che
 
 ## Build and use a bundle
 
+In DAKM a9, the Qt action **Bygg kunnskapspakke** builds the entire common profile with strict catalogue verification and an explicit confirmation. The producer version comes from `app/version.py`; the standalone reader still has no dependency on `app`. The low-level standalone `build_bundle` accepts an optional `producer_version` (default `standalone`); the DAKM producer adapter supplies the actual application version. The schema and lookup contract remain unchanged.
+
 ```cmd
 py -m app build-bundle local\knowledge-common.json --strict
 py -m app bundle-lookup local\knowledge-common.json fmt/354 --language NO-BM

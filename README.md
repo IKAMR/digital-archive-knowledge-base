@@ -1,6 +1,6 @@
 # Digital Archive Knowledge Manager (DAKM)
 
-v0.1.0-a8 — reference catalogue, Qt editing/approval workspace and subset exchange in XLSX, ODS and JSON; standalone consumer API.
+Reference catalogue, Qt editing/approval workspace, subset exchange in XLSX, ODS and JSON, and approved knowledge bundles. Run `.\start.bat --version` for the installed release.
 
 Independent, reusable knowledge base for digital preservation. Official reference data and professional assessments are separate. The software delta does not replace existing local assessments.
 
@@ -75,3 +75,11 @@ Installer med `install.bat` og start `start.bat`. Alle BAT-filer bruker samme au
 ## Utveksling av delsett (a8)
 
 Velg **Eksporter delsett** eller **Importer delsett** i GUI-et. Velg datasett, viste/merkede referanser, målformer og status, og format XLSX, ODS eller JSON. `--mode professional` eksporterer bare registrerte fagtekster. For felles CLI-eksport til eksisterende fil kreves `--overwrite`. Import viser forslag og konflikter før eksplisitt lagring. Se [Utveksling](docs/EXCHANGE.md) for format, CLI og samarbeidsregler.
+
+## Referansesøk og kunnskapspakke
+
+Referansesøk (standard) matcher referanse-ID og navn; `fmt` og `x-fmt` avgrenser hver sin PUID-gruppe, og en komplett PUID matcher bare sin egen referanse. Fritekstsøk omfatter også kildedata og fagtekster. PUID-filteret kan kombineres med øvrige filtre. PUID-er sorteres numerisk innen hver gruppe.
+
+Velg **Bygg kunnskapspakke** i GUI-et etter faglig godkjenning. Hele det felles datasettet kontrolleres strengt, uavhengig av aktive filtre, og godkjente oversettelser samles i en JSON-pakke (standard `local/knowledge-common.json`). Ingen utkast, depotspesifikke data eller automatisk publisering. DWM-integrasjon krever DWM a27.
+
+Versjonsnummeret vedlikeholdes i `app/version.py`; GUI, `--version`, pakkens produsentversjon og Python-distribusjon hentes derfra. `manifest.json` er en kompatibilitetskopi som testes mot denne kilden.

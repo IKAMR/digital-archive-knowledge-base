@@ -1,3 +1,10 @@
+## v0.1.0-a9
+
+- Authoritative application version in `app/version.py`, CLI `--version`, dynamic distribution metadata, GUI title and bundle producer version. Manifest mirror verified by regression test.
+- Separate reference/name search and full-text search, exact PUID namespaces, numeric PUID sorting and independent fmt/x-fmt filter.
+- Build a strict, approved-only common knowledge bundle directly in Qt, with preview counts, explicit overwrite confirmation, stale-session and destination protection. Reuse bundle service from CLI.
+- Existing catalogue, assessments, schema-1 consumer contract, spreadsheet exchange, depot CLI and launchers preserved. DWM integration is separate.
+
 ## v0.1.0-a8
 
 - GUI subset exchange in native XLSX, ODS and versioned JSON with reference selection, dataset, language, status and professional-only export.

@@ -82,12 +82,14 @@ def approved_store(store):
             result['assessments'].append(dict(public,translations=translations))
     return result
 
-def build_bundle(catalog,common,depot=None,profile='common',strict=False):
+def build_bundle(catalog,common,depot=None,profile='common',strict=False,*,producer_version='standalone'):
+    # The producer supplies its release; the consumer never imports app.
+    require(isinstance(producer_version,str) and bool(producer_version.strip()), 'Invalid producer version')
     report=catalogue_report(catalog,strict); profile=profiles.profile_id(profile)
     common=validate_store(catalog,common,profiles.COMMON)
     if profile==profiles.COMMON: require(depot is None,'Common package cannot include depot data')
     else: require(depot is not None,'Selected depot store is required'); depot=validate_store(catalog,depot,profile)
-    bundle={'bundle_schema_version':BUNDLE_SCHEMA,'producer_version':'0.1.0-a8','profile':profile,'catalog':deepcopy(catalog),'common':approved_store(common),'depot':approved_store(depot) if depot is not None else None,'coverage':report,'visibility':'local-private' if depot is not None else 'common','assessment_policy':'approved-translations-only'}
+    bundle={'bundle_schema_version':BUNDLE_SCHEMA,'producer_version':producer_version,'profile':profile,'catalog':deepcopy(catalog),'common':approved_store(common),'depot':approved_store(depot) if depot is not None else None,'coverage':report,'visibility':'local-private' if depot is not None else 'common','assessment_policy':'approved-translations-only'}
     bundle['bundle_revision']=core.digest(bundle)
     return bundle
 

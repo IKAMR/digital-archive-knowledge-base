@@ -2,10 +2,12 @@ import argparse
 import json
 from pathlib import Path
 from collections import Counter
-from . import core, profiles, consumer
+from . import core, profiles, consumer, bundles
+from .version import DISPLAY_VERSION
 
 def main():
-    p=argparse.ArgumentParser(description='DAKM v0.1.0-a8')
+    p=argparse.ArgumentParser(description='DAKM '+DISPLAY_VERSION)
+    p.add_argument('--version', action='version', version='DAKM '+DISPLAY_VERSION)
     p.add_argument('--debug',action='store_true',help='Show full traceback on errors')
     p.add_argument('--data',type=Path,default=core.ROOT/'datasets')
     p.add_argument('--depot-root',type=Path,default=core.ROOT/'local'/'depots')
@@ -75,14 +77,9 @@ def main():
             print('Approved locally; no publication.' if changed else 'Already approved; no changes.')
         elif a.command=='build-bundle':
             if profile!=profiles.COMMON and not a.allow_private: raise ValueError('Depot bundles are private; use --allow-private for local use')
-            if a.file.suffix.lower()!='.json': raise ValueError('Use a .json bundle filename')
-            protected={cpath.resolve(),common_path.resolve(),spath.resolve()}
-            if a.file.resolve() in protected: raise ValueError('Bundle cannot overwrite catalogue or assessment store')
-            if a.file.exists():
-                previous=consumer.KnowledgeBase.load(a.file)
-                if previous.profile!=profile: raise ValueError('Bundle cannot overwrite another profile')
             bundle=consumer.build_bundle(cat,common,store if profile!=profiles.COMMON else None,profile,a.strict)
-            core.save(a.file,bundle);print(f'Bundle: {a.file} ({bundle["bundle_revision"]})')
+            bundles.write(a.file,bundle,(cpath,common_path,spath),overwrite=True)
+            print(f'Bundle: {a.file} ({bundle["bundle_revision"]})')
         elif a.command=='list': print(profile);print(Counter(r['dataset'] for r in cat['references']));print('Assessments:',len(store['assessments']))
         elif a.command=='export' and profile==profiles.COMMON:
             from . import exchange, editor
