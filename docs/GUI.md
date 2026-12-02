@@ -1,4 +1,4 @@
-# Grafisk arbeidsflate (a6)
+# Grafisk arbeidsflate (a7)
 
 DAKM bruker PySide6 (Qt). Installer og start fra roten av repositoriet:
 
@@ -12,8 +12,30 @@ Kun en kompatibel ordinær 64-bit Python (3.10 eller nyere) må være forhåndsi
 
 Uten argumenter starter `start.bat` Qt-grensesnittet. Ved oppstartsfeil forblir konsollvinduet åpent med feilmeldingen. Med argumenter brukes CLI. `gui.bat` videresender til `start.bat`; gamle `run.bat` kan fjernes.
 
-Arbeidsflaten åpner eksisterende `datasets/catalog.json` og `datasets/assessments.json` for felles profil. Ingen data skrives. Hvis katalogen ikke er initialisert, vises en feilmelding. Etter CLI-import kan du bruke Last på nytt.
+Arbeidsflaten åpner eksisterende `datasets/catalog.json` og `datasets/assessments.json` for felles profil. Katalogen er skrivebeskyttet; bare eksplisitt lagring og godkjenning endrer vurderingsfilen. Hvis katalogen ikke er initialisert, vises en feilmelding. Etter CLI-import kan du bruke Last på nytt.
 
 Velg datasett, målform, status og eventuelt Noark-versjon. Søk i referansedata og tekster på valgt målform. Kolonner kan sorteres; velg en referanse for å se faglige tekster og kildedata i separate faner. Tekster med flere mål vises under hver relevant referanse, men totalen teller unike vurderinger. Status er språkspesifikk; tilbaketrukne vurderinger vises som tilbaketrukne. Ingen automatisk språkreserve. Noark-versjonsfilteret gjelder referansekatalogen; tekstens virkeområde vises i detaljene.
 
-A6 er skrivebeskyttet. Redigering, lagring og godkjenning kommer i a7; import og eksport av delsett fra GUI kommer i a8. Depotspesifikke profiler er ikke i GUI-omfanget. Eksisterende CLI er uendret bortsett fra ny gui-kommando.
+## Rediger og lagre
+
+1. Velg en referanse i tabellen. Velg **Ny** for en selvstendig standardtekst eller velg en eksisterende tekst i nedtrekkslisten og trykk **Rediger**. Dersom teksten gjelder flere referanser, redigeres den samme felles vurderingen fra alle mål.
+2. Fyll ut faglig vurdering og/eller anbefalt tiltak på fanen Bokmål eller Nynorsk. En tom ny målform oppretter ingen oversettelse. Du kan bytte mellom fanene før lagring. Eksisterende tekst kan ikke tømmes helt; tilbaketrekking gjøres eksplisitt via eksisterende CLI/regnearkfunksjon.
+3. Virkeområde gjelder alle målformer. Velg alle relevante versjoner eller konkrete Noark-versjoner. Andre mål må være fullstendige referanse-ID-er i samme datasett; relaterte referanser er bare henvisninger. Skill ID-er med semikolon. Valideringen avviser ukjente referanser og ugyldige versjonskombinasjoner.
+4. **Lagre som utkast** skriver `datasets/assessments.json` med ny revisjon dersom noe er endret. Ren tekstendring påvirker kun valgt målform. Endring av felles virkeområde/lenker krever ny godkjenning av alle aktive målformer. Avbryt eller lukk dialogen for å forkaste ulagrede endringer etter bekreftelse. Vurderings-ID beholdes. Ingen automatisk oversettelse eller godkjenning.
+
+## Godkjenn tekster
+
+- **Godkjenn tekst** godkjenner den valgte vurderingen på valgt målform, ikke alle språk.
+- **Godkjenn viste tekster (n)** samler aktive utkast/gjennomgåtte tekster fra referansene i den filtrerte tabellen på valgt målform. Bruk gjerne status Utkast. En tekst med flere mål telles én gang. Noark-versjonsfilteret avgrenser referanser, ikke virkeområdet til hver enkelt tekst; sjekk virkeområdet i forhåndsvisningen.
+- Begge handlinger viser de konkrete tekstene, målform, virkeområde og revisjoner. Kryss av for gjennomgang før godkjenning. Godkjenning lagres lokalt i én transaksjon; godkjente oversettelser blir tilgjengelige i neste kunnskapspakke. Den andre målformen endres ikke.
+- **Historikk** viser gjeldende vurdering og tidligere lokale revisjoner fra `datasets/history/`. Historikk er skrivebeskyttet; ingen gjenoppretting i a7.
+
+Etter lagring eller godkjenning oppdateres tabell og filterstatus. Ved endringer på disk etter innlasting avviser GUI lagring/godkjenning: bruk Last på nytt. Dette er fortsatt en lokal enkeltbruker-/single-writer-løsning, ikke en flerbrukerdatabase. Historikk lagres før endring; samme JSON-modell som CLI og regneark. Nye regneark må eksporteres etter endring av datasettet. Ingen automatisk Git-commit, publisering eller kunnskapspakkebygging.
+
+Når fagtekstene er godkjent, bygg pakke med:
+
+```powershell
+.\start.bat build-bundle local\knowledge-common.json --strict
+```
+
+Import og eksport av valgfrie delsett fra GUI kommer i a8. Depotspesifikke profiler er ikke i GUI-omfanget. Eksisterende CLI er beholdt.

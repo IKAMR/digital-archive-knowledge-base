@@ -1,3 +1,11 @@
+## v0.1.0-a7
+
+- Create and edit common assessments directly in Qt, including independent Bokmal/Nynorsk text tabs, version applicability, shared targets and related references.
+- Save validated drafts with stable identities, revision checks, local history and unsaved-change protection.
+- Approve individual translations or explicitly reviewed batches of unique visible texts; retain independent approval status and approved-only bundles.
+- Improve reference sorting, column widths and editing actions; preserve CLI, launchers, catalogue, assessments and depot stores.
+- GUI spreadsheet subset operations remain scheduled for a8.
+
 ## v0.1.0-a6
 
 - `start.bat` launches the Qt browser by default, retains CLI arguments, and keeps the console open on GUI failure; replaces `run.bat`.

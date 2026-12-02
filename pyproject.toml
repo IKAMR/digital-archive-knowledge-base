@@ -1,6 +1,6 @@
 [project]
 name = "digital-archive-knowledge-manager"
-version = "0.1.0a6"
+version = "0.1.0a7"
 requires-python = ">=3.10"
 dependencies = ["openpyxl>=3.1.5,<4", "odfpy>=1.4.1,<2"]
 

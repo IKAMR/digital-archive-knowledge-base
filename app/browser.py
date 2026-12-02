@@ -60,3 +60,18 @@ class Browser:
                 if not all(term in haystack for term in terms): continue
             result.append(e)
         return result
+
+
+def approval_candidates(entries, language, status='all'):
+    """Return unique nonempty drafts/reviewed translations from visible references."""
+    found = {}
+    if status not in ('all','registered','draft','reviewed'):
+        return []
+    for e in entries:
+        for a,t in e.translations(language):
+            s = 'retired' if a['review_status']=='retired' else t['review_status']
+            if s not in ('draft','reviewed') or (status in ('draft','reviewed') and s!=status):
+                continue
+            if t['comment'].strip() or t['recommended_action'].strip():
+                found[a['id']] = (a,t)
+    return list(found.values())

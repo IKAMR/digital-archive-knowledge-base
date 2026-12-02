@@ -12,3 +12,7 @@ The existing catalogue schema is unchanged. Each assessment retains its ID, shar
 ## Depot profiles (a3)
 
 See [Depot profiles](DEPOT-PROFILES.md) for profile identity, storage, inheritance, workbook binding and lookup.
+
+## Qt editing (a7)
+
+The GUI uses the existing schema 2 common store and consumer validator. A successful change increments the store revision once; each changed assessment and translation increments once. Shared changes invalidate active translation approvals, while text-only changes preserve other translations. Batch approval validates all requested revisions before writing any of them. Local snapshots are stored under ignored `datasets/history/`. No schema migration, depot changes, automatic publication or normative source edits are required.

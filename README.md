@@ -1,6 +1,6 @@
 # Digital Archive Knowledge Manager (DAKM)
 
-v0.1.0-a6 — reference catalogue, spreadsheet registration, standalone consumer API and read-only Qt browser.
+v0.1.0-a7 — reference catalogue, spreadsheet registration, standalone consumer API and Qt editing/approval workspace.
 
 Independent, reusable knowledge base for digital preservation. Official reference data and professional assessments are separate. The software delta does not replace existing local assessments.
 
@@ -36,7 +36,7 @@ Dataset names: pronom, metadata, requirements, valuesets, values, concepts, test
 
 Run `test.bat` on Windows to use the same Python selection as the installer and GUI.
 
-GUI editing, ODS dropdown validation, remote publishing, SQLite, CSV, official requirements coverage completion and automatic synchronization are not implemented. Do not commit private job information. Licenses for original code and contributions must be agreed before public redistribution; source material retains original terms.
+GUI subset import/export, ODS dropdown validation, remote publishing, SQLite, CSV, official requirements coverage completion and automatic synchronization are not implemented. Do not commit private job information. Licenses for original code and contributions must be agreed before public redistribution; source material retains original terms.
 
 ## Languages (a2)
 
@@ -68,6 +68,6 @@ See [Depot profiles](docs/DEPOT-PROFILES.md) for inheritance, safety and limitat
 
 See [Consumer API](docs/CONSUMER-API.md) for catalogue verification, local translation approval, offline bundles and DWM/SWM integration. The standalone `dakm_consumer` package can be used without installing DAKM or any office libraries. The DWM integration itself is separate.
 
-## Grafisk arbeidsflate (a6)
+## Grafisk arbeidsflate (a7)
 
-Installer med `install.bat` og start `start.bat`. Alle BAT-filer bruker samme automatiske valg av ordinær 64-bit Python (minimum 3.10). Free-threaded Python, for eksempel 3.14t, velges ikke. Uten argumenter åpner `start.bat` GUI-et. Med argumenter brukes CLI, for eksempel `start.bat list`, i samme Python-miljø. `gui.bat` er et kompatibilitetsalias; den tidligere `run.bat` kan fjernes. Skrivebeskyttet visning av felles datasett, søk, filter og standardtekster. Se [GUI](docs/GUI.md).
+Installer med `install.bat` og start `start.bat`. Alle BAT-filer bruker samme automatiske valg av ordinær 64-bit Python (minimum 3.10). Free-threaded Python, for eksempel 3.14t, velges ikke. Uten argumenter åpner `start.bat` GUI-et. Med argumenter brukes CLI, for eksempel `start.bat list`, i samme Python-miljø. `gui.bat` er et kompatibilitetsalias; den tidligere `run.bat` kan fjernes. Visning, redigering og godkjenning av felles standardtekster med søk, filter, uavhengige målformer og revisjonshistorikk. Godkjenning er lokal; ingen automatisk publisering. Se [GUI](docs/GUI.md).
