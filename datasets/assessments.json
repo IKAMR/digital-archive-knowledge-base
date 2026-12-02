@@ -1,1 +1,506 @@
-{"schema_version":1,"revision":0,"assessments":[]}
+{
+  "assessments": [
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.assessment.topic.access_test.3ed993b18b4d4c94adb1ac204d29787c",
+      "merge_mode": "append",
+      "reference": "assessment.topic.access_test",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "Vellykket innlesing av et Noark 5-uttrekk i en innsynsløsning og fungerende testsøk kan gi supplerende evidens for praktisk tilgjengelighet.",
+          "recommended_action": "Dokumenter innlesing, testsøk og resultat. Bruk dette som tilleggsevidens, ikke som automatisk godkjenning av alle krav.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.assessment.topic.additional_observed_values.93b023c9ee4a4908a31eae6515de2662",
+      "merge_mode": "append",
+      "reference": "assessment.topic.additional_observed_values",
+      "related_references": [
+        "test.arkade5.N5.47"
+      ],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "Observerte verdier utenfor registrerte standardverdier er ikke automatisk feil i uttrekket. Verdiene må dokumenteres og vurderes i kontekst.",
+          "recommended_action": "Kontroller kravene i aktuell Noark-versjon og undersøk om avviket overlapper med andre kontroller. Ikke anta at alle slike avvik gjelder systemidentifikasjoner.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.assessment.topic.arkade5_external_errors.02e6b6f84b5048948f9532e1ea6ddf86",
+      "merge_mode": "append",
+      "reference": "assessment.topic.arkade5_external_errors",
+      "related_references": [
+        "test.arkade5.N5.03",
+        "test.arkade5.N5.29",
+        "test.arkade5.N5.47",
+        "test.arkade5.N5.63"
+      ],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "Eksterne testresultater er selvstendig evidens og endrer ikke automatisk DWMs interne tekniske status eller depotets faglige konklusjon.",
+          "recommended_action": "Vurder hvert eksternt kontrollavvik separat.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.assessment.topic.arkade5_fills_dwm_gaps.cb4ed839e3c74626aec2738779ff4613",
+      "merge_mode": "append",
+      "reference": "assessment.topic.arkade5_fills_dwm_gaps",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "Arkade 5 kan gi evidens for kontrollområder der DWM ikke har et tilsvarende resultat. Dette kan skyldes forskjeller i testdekning eller kobling mellom kontrollene.",
+          "recommended_action": "Undersøk kontrollmapping og testdekning i aktuell programversjon. Ikke tolk manglende DWM-resultat som bestått.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.assessment.topic.document_activity_without_folder_or_journal.62c1717fd45d437caf24b427cdd794c7",
+      "merge_mode": "append",
+      "reference": "assessment.topic.document_activity_without_folder_or_journal",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "Dokumentaktivitet etter siste observerte mappe- eller journalpostaktivitet kan skyldes etterregistreringer eller oppfølging etter avslutning av arkivet.",
+          "recommended_action": "Undersøk sammenhengen mellom dokumentbeskrivelser, dokumentobjekter, mapper og journalposter før konklusjon.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.assessment.topic.period.a029415b0c4f46f581dfed8bc513e70f",
+      "merge_mode": "append",
+      "reference": "assessment.topic.period",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "Et objektarkiv kan ha vært brukt gjennom hele systemets bruksperiode, selv om arkivdelens oppgitte periode mangler eller avviker.",
+          "recommended_action": "Dokumenter faktisk bruk og begrunn valgt periode for det enkelte vurderingsomfanget.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.assessment.topic.period_source_divergence.595c67fc9b7046b99a83a9233d65e5c7",
+      "merge_mode": "append",
+      "reference": "assessment.topic.period_source_divergence",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "Et teknisk satt sluttår kan være benyttet for å fange opp etterregistreringer, ufullstendige registreringer og dokumentobjekter etter en organisatorisk avslutning. Dette kan forklare avvik mellom oppgitt og observert periode.",
+          "recommended_action": "Sammenhold datakildene og faktisk aktivitet, og dokumenter begrunnet periodeavgrensning.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.identification.status.unknown.8519f4cd49414826b8639143afbb86ae",
+      "merge_mode": "append",
+      "reference": "identification.status.unknown",
+      "related_references": [
+        "pronom.format.fmt/50",
+        "pronom.format.fmt/101"
+      ],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "Filformatet er ukjent for identifikasjonsverktøyet. Filendelsen er ikke nødvendigvis i samsvar med faktisk filinnhold.",
+          "recommended_action": "Undersøk filinnhold, åpning i egnet program og alternativ identifikasjon. Bevar opprinnelig identifikasjonsstatus.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.pronom.format.fmt/101.e81ed31646cd4c34952c6e7712ad03fe",
+      "merge_mode": "append",
+      "reference": "pronom.format.fmt/101",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "XML-filer kan være ufullstendige eller dårlig formulerte. Manglende XML-deklarasjon alene betyr ikke at XML er ugyldig. Maskinelt genererte kvitteringer kan forekomme.",
+          "recommended_action": "Kontroller velformethet, innhold og bevaringsverdi før eventuell beslutning om videre behandling.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.pronom.format.fmt/14.c86c0af109484d5f9e781ef22940ee31",
+      "merge_mode": "append",
+      "reference": "pronom.format.fmt/14",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "En tidligere faglig vurdering viser til en liste over aksepterte filformater fra 2026 som grunnlag for aksept av PDF 1.0.",
+          "recommended_action": "Kontroller PUID mot valgt, datert formatpolicy; ikke bruk tidligere lokal aksept som generell godkjenning.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.pronom.format.fmt/1441.802bf6ae376f4ccaa234c90d191fd77c",
+      "merge_mode": "append",
+      "reference": "pronom.format.fmt/1441",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "Apple iWork-dokumenter kan forekomme uten filendelse, noe som kan vanskeliggjøre automatisk konvertering. Enkelte dokumenter kan åpnes i LibreOffice.",
+          "recommended_action": "Kontroller innhold og lag om nødvendig en PDF/A-versjon.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.pronom.format.fmt/1482.45ae21eec14747a8a709340b17a54797",
+      "merge_mode": "append",
+      "reference": "pronom.format.fmt/1482",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "Access Report Snapshot kan forekomme i CAB-beholdere med SNP-filer. Rapporten gjengir et statisk øyeblikksbilde, ikke en levende database. Eldre visningsprogrammer kan være avhengige av Windows og ActiveX.",
+          "recommended_action": "Undersøk sikker åpning og egnet konvertering; vurder kostnad og bevaringsverdi.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [
+        "pronom.format.fmt/158"
+      ],
+      "applicable_versions": [],
+      "id": "assessment.pronom.format.fmt/157.836399be9f784226af46b530a72fb44c",
+      "merge_mode": "append",
+      "reference": "pronom.format.fmt/157",
+      "related_references": [
+        "pronom.format.fmt/17"
+      ],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "PDF/X er et delsett av PDF rettet mot grafisk utveksling. PDF/X-1a:2001 og PDF/X-3:2002 bygger på PDF 1.3.",
+          "recommended_action": "Kontroller faktisk format og relevant policy; aksept av PDF 1.3 innebærer ikke automatisk aksept av PDF/X.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.pronom.format.fmt/208.2a7e53f706f946299fe405b815c6ed4b",
+      "merge_mode": "append",
+      "reference": "pronom.format.fmt/208",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "En generell binæridentifikasjon sier lite om faktisk filformat. Binærfiler kan inneholde lesbare tekstfragmenter.",
+          "recommended_action": "Undersøk identifikasjon og bevaringsverdi; dokumenter en eventuell kost–nytte-vurdering.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.pronom.format.fmt/488.a2d9864bcf454859a7c0a72337ee83dc",
+      "merge_mode": "append",
+      "reference": "pronom.format.fmt/488",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "PDF/X-4 er et PDF-basert utvekslingsformat for grafisk materiale. Erfaring fra manuell undersøkelse viser at enkelte filer kan åpnes i PDF-visning og konverteres til PDF/A.",
+          "recommended_action": "Kontroller lesbarhet og eventuell konvertering før faglig aksept.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [
+        "pronom.format.fmt/355",
+        "pronom.format.fmt/45",
+        "pronom.format.fmt/52",
+        "pronom.format.fmt/53"
+      ],
+      "applicable_versions": [],
+      "id": "assessment.pronom.format.fmt/50.00b438f7c6474c4e82dfa106ecab4ee3",
+      "merge_mode": "append",
+      "reference": "pronom.format.fmt/50",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "RTF-filer kan inneholde e-postrepresentasjoner, også ufullstendige eller skadde dokumenter. Enkelte filer kan åpnes individuelt i LibreOffice.",
+          "recommended_action": "Vurder manuell konvertering til PDF/A etter kontroll av lesbarhet og fullstendighet.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [
+        "pronom.format.fmt/36",
+        "pronom.format.fmt/434",
+        "pronom.format.x-fmt/455"
+      ],
+      "applicable_versions": [],
+      "id": "assessment.pronom.format.fmt/531.c1589dbed5654e7a86131135272afe0b",
+      "merge_mode": "append",
+      "reference": "pronom.format.fmt/531",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "DWG-tegninger i proprietært format kan ha betydelig bevaringsverdi, særlig for bygg og anlegg.",
+          "recommended_action": "Vurder manuell konvertering med egnede CAD-verktøy, og kontroller at nødvendig tegningsinformasjon bevares.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [
+        "pronom.format.fmt/1862"
+      ],
+      "applicable_versions": [],
+      "id": "assessment.pronom.format.fmt/565.67133896f1ce4f3d832e8caded9b36dc",
+      "merge_mode": "append",
+      "reference": "pronom.format.fmt/565",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "Illustrator-filer kan inneholde en PDF-representasjon i tillegg til andre formatstrukturer. Enkelte filer kan derfor leses som PDF.",
+          "recommended_action": "Kontroller den innebygde representasjonen og om den bevarer nødvendig innhold.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.pronom.format.fmt/77.acdfe0c7b2324b53b8fa3090b4771498",
+      "merge_mode": "append",
+      "reference": "pronom.format.fmt/77",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "ASCII DXF er et tagget utvekslingsformat for vektorgrafikk. Enkelte filer kan åpnes i LibreOffice, men spesialprogrammer kan være nødvendig for fullstendig gjengivelse.",
+          "recommended_action": "Vurder konvertering med CAD-verktøy. En PDF/A-gjengivelse kan være et supplement, men erstatter ikke nødvendigvis vektordata.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.pronom.format.x-fmt/9.ef71fe3b210140f4a899ff9c79549dac",
+      "merge_mode": "append",
+      "reference": "pronom.format.x-fmt/9",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "dBASE-filer eller fragmenter kan i enkelte tilfeller leses med teksteditor eller regneark.",
+          "recommended_action": "Undersøk om dataene er komplette og bevaringsverdige før beslutning om videre behandling.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.pronom.format.x-fmt/92.c6ee330022e8409b86a3f6e455d61a98",
+      "merge_mode": "append",
+      "reference": "pronom.format.x-fmt/92",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "PSD er et proprietært grafikkformat. Enkelte filer kan åpnes i LibreOffice og gjengis som PDF/A.",
+          "recommended_action": "Vurder om lag, grafisk innhold eller andre egenskaper må bevares utover en PDF/A-gjengivelse.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.test.arkade5.N5.03.3f5a720250bb459cb790378ae6b38d5b",
+      "merge_mode": "append",
+      "reference": "test.arkade5.N5.03",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "En mulig forklaring på manglende endringslogg er at nødvendige logger ikke finnes i originaldatabasen og dermed ikke kan trekkes ut.",
+          "recommended_action": "Dokumenter hvilke logger som mangler, årsaken og konsekvensen for kravoppfyllelse. Forklaringen opphever ikke et eventuelt skjemavvik.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.test.arkade5.N5.29.3170b95d0ff1497192dcccb45342baf5",
+      "merge_mode": "append",
+      "reference": "test.arkade5.N5.29",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "Registrert dokumentformat i originalsystemet kan avvike fra faktisk filformat. Originalfiler kan være bevart uendret samtidig som en versjon i godkjent arkivformat er produsert for å unngå utilsiktet tap av originalmateriale.",
+          "recommended_action": "Sammenhold registrert format, maskinell formatidentifikasjon og eventuelle konverterte versjoner. Vurder formatavvik på nytt mot aktuelle resultater og krav.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.test.arkade5.N5.47.de5098b9b6904b1c9b42b9a6f6778f66",
+      "merge_mode": "append",
+      "reference": "test.arkade5.N5.47",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "Gjenbruk av identifikatorer kan skyldes at identiske klassifikasjonssystemer er benyttet i flere arkiver eller arkivdeler. En slik praksis kan gjøre sammenstilling enklere, men må vurderes mot krav til unike identifikatorer.",
+          "recommended_action": "Kontroller om klassifikasjonssystemene faktisk er identiske, og vurder konsekvenser for referanser, entydighet og kravoppfyllelse.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "additional_targets": [],
+      "applicable_versions": [],
+      "id": "assessment.test.arkade5.N5.63.ba304dc4b3a6438c8d8d406c1ae26afe",
+      "merge_mode": "append",
+      "reference": "test.arkade5.N5.63",
+      "related_references": [],
+      "review_status": "draft",
+      "revision": 1,
+      "scope": "all",
+      "translations": {
+        "nb-NO": {
+          "comment": "Et valgfritt beskrivelsesfelt kan være eksportert som et tomt XML-element i stedet for å være utelatt. Dette kan gi et kontrollavvik uten at det nødvendigvis medfører informasjonstap.",
+          "recommended_action": "Kontroller om elementet er valgfritt, om tom verdi er tillatt og om informasjon mangler. Vurder eventuell praktisk konsekvens før avvik aksepteres.",
+          "review_status": "draft",
+          "revision": 1
+        }
+      }
+    }
+  ],
+  "revision": 1,
+  "schema_version": 2
+}

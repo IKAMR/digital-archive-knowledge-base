@@ -5,14 +5,14 @@ from collections import Counter
 from . import core, profiles, consumer
 
 def main():
-    p=argparse.ArgumentParser(description='DAKM v0.1.0-a5')
+    p=argparse.ArgumentParser(description='DAKM v0.1.0-a6')
     p.add_argument('--debug',action='store_true',help='Show full traceback on errors')
     p.add_argument('--data',type=Path,default=core.ROOT/'datasets')
     p.add_argument('--depot-root',type=Path,default=core.ROOT/'local'/'depots')
     p.add_argument('--profile',default='common')
     sub=p.add_subparsers(dest='command',required=True)
     b=sub.add_parser('init-catalog');b.add_argument('--pronom',required=True);b.add_argument('--dwm',required=True);b.add_argument('--reference-root',required=True);b.add_argument('--pronom-origin',choices=['https://github.com/nationalarchives/pronom','https://github.com/IKAMR/pronom'],default='https://github.com/nationalarchives/pronom')
-    sub.add_parser('list');sub.add_parser('profiles')
+    sub.add_parser('list');sub.add_parser('profiles');sub.add_parser('gui',help='Open the read-only common knowledge browser')
     c=sub.add_parser('create-profile');c.add_argument('id');c.add_argument('--name',required=True)
     e=sub.add_parser('export');e.add_argument('file',type=Path);e.add_argument('--dataset',default='all');e.add_argument('--mode',choices=['empty','existing','own','effective'],default='empty');e.add_argument('--reference',action='append',default=[]);e.add_argument('--language',action='append',default=None)
     i=sub.add_parser('import');i.add_argument('file',type=Path);i.add_argument('--apply',action='store_true')
@@ -23,6 +23,13 @@ def main():
     q=sub.add_parser('bundle-lookup');q.add_argument('file',type=Path);q.add_argument('reference');q.add_argument('--language',default='NO-BM');q.add_argument('--version');q.add_argument('--fallback',action='append',default=[])
     a=p.parse_args(); cpath=a.data/'catalog.json';common_path=a.data/'assessments.json'
     try:
+        if a.command=='gui':
+            if profiles.profile_id(a.profile)!=profiles.COMMON: raise ValueError('GUI supports only the common profile')
+            try:
+                from .gui import launch
+            except ImportError as exc:
+                raise ValueError('GUI requires PySide6: py -m pip install -r requirements-gui.txt') from exc
+            return launch(a.data)
         if a.command=='bundle-lookup':
             print(json.dumps(consumer.KnowledgeBase.load(a.file).lookup(a.reference,a.language,a.version,a.fallback),ensure_ascii=False,indent=2));return 0
         profile=profiles.profile_id(a.profile)

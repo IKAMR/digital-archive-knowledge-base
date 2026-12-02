@@ -1,65 +1,65 @@
 # Digital Archive Knowledge Manager (DAKM)
 
-v0.1.0-a5 — reference catalogue, spreadsheet registration and standalone consumer API.
+v0.1.0-a6 — reference catalogue, spreadsheet registration, standalone consumer API and read-only Qt browser.
 
-Independent, reusable knowledge base for digital preservation. Official reference data and professional assessments are separate. No contributed assessments are included in this initial version.
+Independent, reusable knowledge base for digital preservation. Official reference data and professional assessments are separate. The software delta does not replace existing local assessments.
 
 ## Install and initialize (Windows PowerShell)
 
 See `docs/SOURCE-SNAPSHOT.md` for the inspected commit pins. If needed, clone the official PRONOM repository first: `git clone https://github.com/nationalarchives/pronom.git C:\git\nationalarchives\pronom`.
 
 ```powershell
-py -m pip install -r requirements.txt
-py -m app init-catalog --pronom C:\git\nationalarchives\pronom --dwm C:\git\IKAMR\data-workflow-manager --reference-root C:\git\IKAMR\digital-archive-workflow
-py -m app list
+.\install.bat
+.\start.bat init-catalog --pronom C:\git\nationalarchives\pronom --dwm C:\git\IKAMR\data-workflow-manager --reference-root C:\git\IKAMR\digital-archive-workflow
+.\start.bat list
 ```
 
 Use the official PRONOM checkout, or specify the exact same revision from `IKAMR/pronom` with `--pronom-origin https://github.com/IKAMR/pronom`. The application records actual file hashes and checkout revisions, including uncommitted source content; ensure clean checkouts before generating a publishable catalogue. DWM should be on dev-0.2.7-alpha. The tool does not fetch or modify the source repositories. Source registry coverage is preserved and may be partial. Metadata identifiers also come from the official XSD files for Noark 5 v3.1, v4.0 and v5.0. Initialize locally before exporting if the catalogue is empty. The a2 delta preserves existing catalogue and assessment files.
 
-If initialization fails, repeat the command with `py -m app --debug init-catalog ...` (use the same source arguments) to show a full traceback. Optional null PRONOM MIME identifiers are left empty, not invented.
+If initialization fails, repeat the command with `.\start.bat --debug init-catalog ...` (use the same source arguments) to show a full traceback. Optional null PRONOM MIME identifiers are left empty, not invented.
 
 ## Export and import
 
 ```powershell
-py -m app export exports\pronom.xlsx --dataset pronom
-py -m app export exports\metadata.ods --dataset metadata
-py -m app export exports\tests.ods --dataset tests
-py -m app export exports\all.xlsx
-py -m app import exports\metadata.ods
-py -m app import exports\metadata.ods --apply
-py -m app export exports\metadata_existing.xlsx --dataset metadata --mode existing
+.\start.bat export exports\pronom.xlsx --dataset pronom
+.\start.bat export exports\metadata.ods --dataset metadata
+.\start.bat export exports\tests.ods --dataset tests
+.\start.bat export exports\all.xlsx
+.\start.bat import exports\metadata.ods
+.\start.bat import exports\metadata.ods --apply
+.\start.bat export exports\metadata_existing.xlsx --dataset metadata --mode existing
 ```
 
 Dataset names: pronom, metadata, requirements, valuesets, values, concepts, tests, workflow, policies, identification, review. Use `--reference noark.5.meta.M300` (repeatable) for a selected subset. Use `--data local` before the command to keep a separate private working store; initialize it separately. Blank templates include reference identifiers and available versions, with no professional texts. Edit only scope and subsequent contribution columns. Duplicate a row and clear its assessment ID/revision to add a separate assessment. General scope applies to known applicable versions, or is unversioned when the source gives no version applicability; selected scope requires explicit version flags. Related references are links only, not format determinations. Additional targets allow one assessment to apply to multiple keys of the same dataset. Noark versions are stored as fully qualified IDs (e.g. noark.5.5.0). The References sheet displays source descriptions and details. Imports are preview-only unless `--apply` is supplied; they reject stale workbooks, edited reference columns and unknown references. Existing text cannot be cleared implicitly. Retirement is explicit. Changes remain drafts, never auto-published.
 
 ## Tests
 
-`py -m unittest discover -s tests -v` or `test.bat`.
+Run `test.bat` on Windows to use the same Python selection as the installer and GUI.
 
-No GUI, ODS dropdown validation, remote publishing, SQLite, CSV, official requirements coverage completion or automatic synchronization in this first alpha. Do not commit private job information. Licenses for original code and contributions must be agreed before public redistribution; source material retains original terms.
+GUI editing, ODS dropdown validation, remote publishing, SQLite, CSV, official requirements coverage completion and automatic synchronization are not implemented. Do not commit private job information. Licenses for original code and contributions must be agreed before public redistribution; source material retains original terms.
 
 ## Languages (a2)
 
 Default export includes both Bokmal (nb-NO / NO-BM) and Nynorsk (nn-NO / NO-NN), one row per language. Select one or more languages with repeatable `--language` options.
 
 ```powershell
-py -m app export exports\pronom_nn.ods --dataset pronom --language NO-NN
-py -m app export exports\metadata_both.xlsx --dataset metadata --language NO-BM --language NO-NN --mode existing
+.\start.bat export exports\pronom_nn.ods --dataset pronom --language NO-NN
+.\start.bat export exports\metadata_both.xlsx --dataset metadata --language NO-BM --language NO-NN --mode existing
 ```
 
-One assessment ID shares applicability and targets; each translation has its own revision and review status. New rows with identical shared fields and different languages are grouped automatically. To register multiple distinct assessments with identical shared fields in the same language, import them in separate workbooks. Existing rows with the same ID must agree on shared fields; changing shared fields resets existing translations to draft. Retirement applies to the whole assessment. Blank language rows do not create translations or remove text. Import updates only included translations. Schema 1 stores are migrated in memory; the next successful applied change writes schema 2. Re-export a1 spreadsheets before importing. No automatic translation. Approved text lookup supports explicit, labelled fallback via `app.languages.lookup`; no GUI/report integration yet.
+One assessment ID shares applicability and targets; each translation has its own revision and review status. New rows with identical shared fields and different languages are grouped automatically. To register multiple distinct assessments with identical shared fields in the same language, import them in separate workbooks. Existing rows with the same ID must agree on shared fields; changing shared fields resets existing translations to draft. Retirement applies to the whole assessment. Blank language rows do not create translations or remove text. Import updates only included translations. Schema 1 stores are migrated in memory; the next successful applied change writes schema 2. Re-export a1 spreadsheets before importing. No automatic translation. Approved text lookup supports explicit, labelled fallback via `app.languages.lookup`; report integration is not implemented.
 
 ## Depot profiles (a3)
 
 The common store remains `datasets/assessments.json`. Depot profiles are created under the ignored `local/depots/` directory by default. An external directory can be selected with `--depot-root` before the command. No depot data is published automatically.
 
 ```cmd
-py -m app create-profile ikamr --name IKAMR
-py -m app profiles
-py -m app --profile ikamr export exports\ikamr.ods --dataset pronom --mode effective
-py -m app --profile ikamr import exports\ikamr.ods
-py -m app --profile ikamr import exports\ikamr.ods --apply
-py -m app --profile ikamr lookup pronom.format.fmt/354 --language NO-NN --include-drafts
+.\start.bat create-profile ikamr --name IKAMR
+.\start.bat profiles
+.\start.bat --profile ikamr export exports\ikamr.ods --dataset pronom --mode effective
+.\start.bat --profile ikamr import exports\ikamr.ods
+.\start.bat --profile ikamr import exports\ikamr.ods --apply
+.\start.bat --profile ikamr lookup pronom.format.fmt/354 --language NO-NN --include-drafts
 ```
 
 See [Depot profiles](docs/DEPOT-PROFILES.md) for inheritance, safety and limitations. Re-export a2 sheets before using a3 import. Existing assessment JSON and catalogue do not require migration.
@@ -67,3 +67,7 @@ See [Depot profiles](docs/DEPOT-PROFILES.md) for inheritance, safety and limitat
 ## Consumer bundles (a4)
 
 See [Consumer API](docs/CONSUMER-API.md) for catalogue verification, local translation approval, offline bundles and DWM/SWM integration. The standalone `dakm_consumer` package can be used without installing DAKM or any office libraries. The DWM integration itself is separate.
+
+## Grafisk arbeidsflate (a6)
+
+Installer med `install.bat` og start `start.bat`. Alle BAT-filer bruker samme automatiske valg av ordinær 64-bit Python (minimum 3.10). Free-threaded Python, for eksempel 3.14t, velges ikke. Uten argumenter åpner `start.bat` GUI-et. Med argumenter brukes CLI, for eksempel `start.bat list`, i samme Python-miljø. `gui.bat` er et kompatibilitetsalias; den tidligere `run.bat` kan fjernes. Skrivebeskyttet visning av felles datasett, søk, filter og standardtekster. Se [GUI](docs/GUI.md).

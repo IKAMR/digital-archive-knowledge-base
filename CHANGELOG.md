@@ -1,3 +1,13 @@
+## v0.1.0-a6
+
+- `start.bat` launches the Qt browser by default, retains CLI arguments, and keeps the console open on GUI failure; replaces `run.bat`.
+
+- Shared Windows Python selection for install, GUI, CLI and tests; skip free-threaded interpreters and install dependencies in the selected regular 64-bit Python environment.
+
+- Optional PySide6 common knowledge browser with dataset, language, status and Noark version filters, search and sortable columns.
+- Read-only reference and assessment details, shared-target indexing and reload.
+- CLI and existing data retained; editing and approval deferred to a7.
+
 ## v0.1.0-a5
 
 - Accept null, missing and blank optional PRONOM identifier text without inventing MIME values.
